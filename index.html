@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tally Control Center — Sub-Rooms & Camera ESP32 IPs</title>
+  <title>Tally Control Center — Direct LAN Priority</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -145,6 +145,12 @@
       margin-top: 6px;
       font-size: 0.88rem;
       color: #fde68a;
+    }
+
+    .lan-status-line {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: #6ee7b7;
     }
 
     .section-header {
@@ -399,8 +405,9 @@
     <section class="panel hero-row">
       <div>
         <div id="activeRoomHeading" class="hero-title">ห้องย่อย: room1</div>
-        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และกำหนด IP ของ ESP32 แยกตามแต่ละกล้องในห้องย่อย</div>
+        <div class="hero-sub">ส่งคำสั่งสถานะกล้องและแจ้งเตือนตรงผ่านวง Wi-Fi (LAN) ไปยัง ESP32 ทันที</div>
         <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM | การเชื่อมต่อ: UDP / Tally Bridge | 192.168.31.55:9910</div>
+        <div id="lanStatusLine" class="lan-status-line">LAN Bridge: พร้อมส่งตรงผ่านวง Wi-Fi</div>
       </div>
       <div class="card-actions">
         <a id="openRoomLink" href="room.html?room=room1" class="btn">เปิดหน้าห้อง</a>
@@ -470,6 +477,10 @@
           <label class="field-label" for="switcherPort">Port (อัตโนมัติตามรุ่น)</label>
           <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
         </div>
+        <div class="field-group">
+          <label class="field-label" for="lanBridgeUrlInput">LAN Bridge URL (วง Wi-Fi เดียวกัน)</label>
+          <input id="lanBridgeUrlInput" class="field-input" type="text" placeholder="http://localhost:3000" value="http://localhost:3000" />
+        </div>
       </div>
 
       <div class="cam-ip-grid">
@@ -529,11 +540,12 @@
 
   <script>
     const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
-    const LOCAL_BRIDGE_URL = 'http://localhost:3000';
+    const DEFAULT_LAN_BRIDGE = 'http://localhost:3000';
     const SUPER_ADMIN_USER = 'suchart';
     const SUPER_ADMIN_PASS = 'Tommasi288!';
     const ADMIN_SESSION_KEY = 'tally_super_admin_unlocked';
     const ROOMS_LIST_KEY = 'tally_subrooms_registry_v1';
+    const BRIDGE_URL_KEY = 'tally_lan_bridge_url_v1';
 
     const SWITCHER_PROFILES = {
       atem: {
@@ -592,11 +604,13 @@
     const editRoomSelectEl = document.getElementById('editRoomSelect');
     const activeRoomHeadingEl = document.getElementById('activeRoomHeading');
     const activeSwitcherSummaryEl = document.getElementById('activeSwitcherSummary');
+    const lanStatusLineEl = document.getElementById('lanStatusLine');
     const openRoomLinkEl = document.getElementById('openRoomLink');
     const modelEl = document.getElementById('switcherModel');
     const connTypeEl = document.getElementById('connectionTypeInput');
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
+    const lanBridgeUrlInputEl = document.getElementById('lanBridgeUrlInput');
     const camIpInputs = {
       1: document.getElementById('esp32Cam1Ip'),
       2: document.getElementById('esp32Cam2Ip'),
@@ -613,6 +627,11 @@
     const adminUserInputEl = document.getElementById('adminUserInput');
     const adminPassInputEl = document.getElementById('adminPassInput');
     const adminModalErrEl = document.getElementById('adminModalErr');
+
+    function getBridgeBaseUrl() {
+      const val = (lanBridgeUrlInputEl.value || localStorage.getItem(BRIDGE_URL_KEY) || DEFAULT_LAN_BRIDGE).trim();
+      return val.replace(/\/+$/, '') || DEFAULT_LAN_BRIDGE;
+    }
 
     function getSwitcherProfile(modelKey) {
       const normalized = String(modelKey || 'atem').toLowerCase();
@@ -673,6 +692,11 @@
     }
 
     modelEl.addEventListener('change', () => applySwitcherProfileToInputs(modelEl.value));
+    lanBridgeUrlInputEl.addEventListener('change', () => {
+      try {
+        localStorage.setItem(BRIDGE_URL_KEY, getBridgeBaseUrl());
+      } catch (e) {}
+    });
 
     function updateRoleUi() {
       roleBadgeEl.textContent = isSuperAdmin ? 'SUPER ADMIN (suchart)' : 'OPERATOR';
@@ -683,6 +707,7 @@
       modelEl.disabled = !isSuperAdmin;
       ipEl.disabled = !isSuperAdmin;
       portEl.disabled = !isSuperAdmin;
+      lanBridgeUrlInputEl.disabled = !isSuperAdmin;
       [1, 2, 3, 4].forEach((c) => {
         camIpInputs[c].disabled = !isSuperAdmin;
       });
@@ -743,7 +768,7 @@
       } catch (e) {}
     }
 
-    async function syncSubRoomsIndex() {
+    async function syncSubRoomsIndexBackground() {
       saveSubRoomsToStorage();
       try {
         await fetch(`${DB_BASE_URL}/roomsIndex.json`, {
@@ -751,20 +776,6 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(subRooms)
         });
-      } catch (e) {}
-    }
-
-    async function pollSubRoomsIndex() {
-      try {
-        const res = await fetch(`${DB_BASE_URL}/roomsIndex.json`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && typeof data === 'object') {
-          subRooms = { room1: { id: 'room1', name: 'Room 1', model: 'atem' }, ...data };
-          saveSubRoomsToStorage();
-          renderRoomTabs();
-          renderEditRoomSelector();
-        }
       } catch (e) {}
     }
 
@@ -801,7 +812,6 @@
       roomConfig = loadSavedRoomConfig(configTargetRoomId);
       renderConfigInputs();
       updateRoleUi();
-      fetchRoomFromFirebase(configTargetRoomId, true);
     }
 
     function updateRoomHeaderSummary() {
@@ -866,22 +876,7 @@
         updatedAt: Date.now()
       };
       persistRoomConfigLocal(rawId, initCfg);
-      await syncSubRoomsIndex();
-
-      const newRoomPayload = {
-        states: { 1: 0, 2: 0, 3: 0, 4: 0 },
-        alert: '',
-        config: initCfg,
-        updatedAt: Date.now()
-      };
-
-      try {
-        await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(rawId)}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newRoomPayload)
-        });
-      } catch (e) {}
+      syncSubRoomsIndexBackground();
 
       document.getElementById('newRoomIdInput').value = '';
       document.getElementById('newRoomLabelInput').value = '';
@@ -901,8 +896,10 @@
       renderRoomTabs();
       renderEditRoomSelector();
       renderConfigInputs();
+      renderAlertBanner();
+      renderCameras();
       updateRoleUi();
-      fetchRoomFromFirebase(roomId, true);
+      pollLanBridgeStatus();
     }
 
     function getStateName(state) {
@@ -944,7 +941,7 @@
 
         const ipDiv = document.createElement('div');
         ipDiv.className = 'cam-esp-ip';
-        ipDiv.textContent = ips[camId] ? `ESP32 IP: ${ips[camId]}` : 'ESP32 IP: ไม่ได้ระบุ';
+        ipDiv.textContent = ips[camId] ? `ESP32 IP: ${ips[camId]}` : 'ESP32 IP: Broadcast LAN';
 
         topDiv.appendChild(titleDiv);
         topDiv.appendChild(stateDiv);
@@ -987,88 +984,68 @@
       });
     }
 
-    function applySnapshot(targetId, data, fromRemote = false) {
-      if (!data) return;
+    // ยิงตรงผ่านวง LAN ไปยัง Bridge ก่อนทันที ไม่รอ Firebase
+    async function dispatchDirectLan(payload, targetId = roomId) {
+      const bridgeBase = getBridgeBaseUrl();
+      const cfgToUse = loadSavedRoomConfig(targetId);
 
-      const localSavedCfg = loadSavedRoomConfig(targetId);
-      let resolvedCfg = localSavedCfg;
+      try {
+        localStorage.setItem(roomStateStorageKey(targetId), JSON.stringify({
+          states: camStates,
+          alert: roomAlert,
+          config: cfgToUse,
+          updatedAt: Date.now()
+        }));
+      } catch (e) {}
 
-      if (data.config) {
-        const loadedModel = data.config.model || localSavedCfg.model || 'atem';
-        const profile = getSwitcherProfile(loadedModel);
-        const remoteCfg = {
-          model: loadedModel,
-          connectionType: data.config.connectionType || profile.connectionType,
-          ip: data.config.ip || localSavedCfg.ip || '192.168.31.55',
-          port: Number(data.config.port || profile.port),
-          cameraEsp32Ips: normalizeCamIps(
-            data.config.cameraEsp32Ips || localSavedCfg.cameraEsp32Ips,
-            data.config.esp32Ip || ''
-          ),
-          updatedAt: Number(data.config.updatedAt || 0)
-        };
-
-        if (!fromRemote || remoteCfg.updatedAt >= Number(localSavedCfg.updatedAt || 0)) {
-          resolvedCfg = remoteCfg;
-          persistRoomConfigLocal(targetId, resolvedCfg);
+      try {
+        const res = await fetch(`${bridgeBase}/api/state`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            room: targetId,
+            states: payload.states ?? camStates,
+            alert: payload.alert !== undefined ? payload.alert : roomAlert,
+            config: cfgToUse,
+            updatedAt: Date.now()
+          })
+        });
+        if (res.ok) {
+          lanStatusLineEl.textContent = `LAN Bridge (${bridgeBase}): ส่งตรงถึง ESP32 แล้ว (${new Date().toLocaleTimeString('th-TH')})`;
+          return true;
         }
+      } catch (e) {
+        lanStatusLineEl.textContent = `LAN Bridge (${bridgeBase}): ไม่พบ Bridge ในวง LAN — ตรวจสอบว่าเปิด server.js หรือยัง`;
       }
-
-      if (targetId === configTargetRoomId) {
-        roomConfig = resolvedCfg;
-        renderConfigInputs();
-      }
-
-      if (targetId === roomId) {
-        if (fromRemote && data.updatedAt && Number(data.updatedAt) < lastUpdatedMs) return;
-        lastUpdatedMs = Number(data.updatedAt || Date.now());
-        const s = data.states || {};
-        camStates = {
-          1: Number(s[1] ?? s['1'] ?? 0),
-          2: Number(s[2] ?? s['2'] ?? 0),
-          3: Number(s[3] ?? s['3'] ?? 0),
-          4: Number(s[4] ?? s['4'] ?? 0)
-        };
-        roomAlert = typeof data.alert === 'string' ? data.alert : '';
-        updateRoomHeaderSummary();
-        renderAlertBanner();
-        renderCameras();
-      }
-
-      renderRoomTabs();
+      return false;
     }
 
-    async function pushRoomState(targetId = roomId) {
-      const cfgToSave = targetId === configTargetRoomId ? roomConfig : loadSavedRoomConfig(targetId);
+    // ซิงก์ Firebase แบบเบื้องหลัง ไม่บล็อกการส่ง LAN
+    function syncFirebaseBackground(targetId = roomId) {
+      const cfgToSave = loadSavedRoomConfig(targetId);
       const payload = {
         states: camStates,
         alert: roomAlert,
         config: cfgToSave,
         updatedAt: Date.now()
       };
-      if (targetId === roomId) {
-        lastUpdatedMs = payload.updatedAt;
-      }
 
-      persistRoomConfigLocal(targetId, cfgToSave);
-      try {
-        localStorage.setItem(roomStateStorageKey(targetId), JSON.stringify(payload));
-      } catch (e) {}
-
-      try {
-        await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(targetId)}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } catch (e) {}
+      fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(targetId)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     }
 
-    async function saveSwitcherConfig() {
+    function saveSwitcherConfig() {
       if (!isSuperAdmin) return;
       const targetId = configTargetRoomId || roomId;
       const selectedModel = modelEl.value || 'atem';
       const profile = getSwitcherProfile(selectedModel);
+
+      try {
+        localStorage.setItem(BRIDGE_URL_KEY, getBridgeBaseUrl());
+      } catch (e) {}
 
       const updatedCfg = {
         model: selectedModel,
@@ -1089,16 +1066,17 @@
 
       if (subRooms[targetId]) {
         subRooms[targetId].model = selectedModel;
-        await syncSubRoomsIndex();
+        syncSubRoomsIndexBackground();
       }
 
       renderRoomTabs();
       renderConfigInputs();
       renderCameras();
-      await pushRoomState(targetId);
+      dispatchDirectLan({ states: camStates, alert: roomAlert }, targetId);
+      syncFirebaseBackground(targetId);
 
       configStatusEl.textContent =
-        `บันทึกค่าห้อง ${targetId} แล้ว (${profile.label} • ${updatedCfg.ip}:${updatedCfg.port})`;
+        `บันทึกค่าห้อง ${targetId} และส่งตรงเข้า LAN Bridge แล้ว (${profile.label} • ${updatedCfg.ip}:${updatedCfg.port})`;
       setTimeout(() => {
         configStatusEl.textContent = '';
       }, 3000);
@@ -1106,6 +1084,7 @@
 
     async function autoDetectSwitcherIp() {
       if (!isSuperAdmin) return;
+      const bridgeBase = getBridgeBaseUrl();
       const selectedModel = modelEl.value || 'atem';
       const profile = getSwitcherProfile(selectedModel);
       const targetPort = Number(portEl.value) || profile.port;
@@ -1113,54 +1092,72 @@
 
       try {
         const res = await fetch(
-          `${LOCAL_BRIDGE_URL}/api/discover-switcher?model=${encodeURIComponent(selectedModel)}&port=${encodeURIComponent(targetPort)}`,
+          `${bridgeBase}/api/discover-switcher?model=${encodeURIComponent(selectedModel)}&port=${encodeURIComponent(targetPort)}`,
           { cache: 'no-store' }
         );
         const data = await res.json();
         if (data && data.ok && data.ip) {
           ipEl.value = data.ip;
           portEl.value = data.port || targetPort;
-          await saveSwitcherConfig();
+          saveSwitcherConfig();
           configStatusEl.textContent = `พบ Switcher ที่ ${data.ip}:${data.port || targetPort}`;
           return;
         }
       } catch (e) {}
 
-      configStatusEl.textContent = 'ต้องรัน Local Bridge ที่ http://localhost:3000 เพื่อสแกน LAN';
+      configStatusEl.textContent = `ต้องรัน Local Bridge ที่ ${bridgeBase} เพื่อสแกน LAN`;
     }
 
     function setCameraState(camId, state) {
       camStates[camId] = state;
+      lastUpdatedMs = Date.now();
       renderCameras();
-      pushRoomState(roomId);
+      dispatchDirectLan({ states: { ...camStates } }, roomId);
+      syncFirebaseBackground(roomId);
     }
 
     function triggerAlert() {
       roomAlert = 'STANDBY NEXT SHOT';
+      lastUpdatedMs = Date.now();
       renderAlertBanner();
-      pushRoomState(roomId);
+      dispatchDirectLan({ alert: roomAlert }, roomId);
+      syncFirebaseBackground(roomId);
     }
 
     function clearAlert() {
       roomAlert = '';
+      lastUpdatedMs = Date.now();
       renderAlertBanner();
-      pushRoomState(roomId);
+      dispatchDirectLan({ alert: '' }, roomId);
+      syncFirebaseBackground(roomId);
     }
 
-    async function fetchRoomFromFirebase(targetId, forceLocalFallback = false) {
+    async function pollLanBridgeStatus() {
+      const bridgeBase = getBridgeBaseUrl();
       try {
-        const res = await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(targetId)}.json`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data) {
-            applySnapshot(targetId, data, true);
-            return;
-          }
-        }
-      } catch (e) {}
+        const res = await fetch(`${bridgeBase}/api/status`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) return;
 
-      if (forceLocalFallback) {
-        applySnapshot(targetId, { config: loadSavedRoomConfig(targetId) }, false);
+        lanStatusLineEl.textContent =
+          `LAN Bridge (${bridgeBase}): ออนไลน์ | Room: ${data.room || roomId}`;
+
+        if (data.state && data.state.updatedAt && Number(data.state.updatedAt) > lastUpdatedMs) {
+          lastUpdatedMs = Number(data.state.updatedAt);
+          const s = data.state.states || {};
+          camStates = {
+            1: Number(s[1] ?? s['1'] ?? 0),
+            2: Number(s[2] ?? s['2'] ?? 0),
+            3: Number(s[3] ?? s['3'] ?? 0),
+            4: Number(s[4] ?? s['4'] ?? 0)
+          };
+          roomAlert = typeof data.state.alert === 'string' ? data.state.alert : '';
+          renderAlertBanner();
+          renderCameras();
+        }
+      } catch (e) {
+        lanStatusLineEl.textContent = `LAN Bridge (${bridgeBase}): ออฟไลน์ — เปิด server.js เพื่อยิงตรงผ่าน Wi-Fi`;
       }
     }
 
@@ -1168,6 +1165,11 @@
     if (!subRooms[roomId]) {
       subRooms[roomId] = { id: roomId, name: roomId, model: 'atem' };
     }
+    try {
+      const savedBridge = localStorage.getItem(BRIDGE_URL_KEY);
+      if (savedBridge) lanBridgeUrlInputEl.value = savedBridge;
+    } catch (e) {}
+
     configTargetRoomId = roomId;
     roomConfig = loadSavedRoomConfig(configTargetRoomId);
 
@@ -1178,10 +1180,8 @@
     renderAlertBanner();
     renderCameras();
 
-    fetchRoomFromFirebase(roomId, true);
-    pollSubRoomsIndex();
-    setInterval(() => fetchRoomFromFirebase(roomId, false), 1500);
-    setInterval(pollSubRoomsIndex, 4000);
+    pollLanBridgeStatus();
+    setInterval(pollLanBridgeStatus, 1200);
   </script>
 </body>
 </html>
