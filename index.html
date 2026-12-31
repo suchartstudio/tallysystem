@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tally Control Center — Sub-Rooms & Config</title>
+  <title>Tally Control Center — Sub-Rooms & Camera ESP32 IPs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -245,7 +245,16 @@
 
     .config-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .cam-ip-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-ui);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
     }
 
@@ -279,43 +288,9 @@
       color: #86efac;
     }
 
-    .qr-card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      align-items: center;
-    }
-
-    .qr-box {
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 10px;
-      width: 156px;
-      height: 156px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .qr-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .mobile-url-box {
-      font-size: 0.82rem;
-      color: #bae6fd;
-      background: var(--bg-card);
-      border: 1px solid var(--border-ui);
-      border-radius: 8px;
-      padding: 8px 10px;
-      word-break: break-all;
-    }
-
     .cam-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
     }
 
@@ -348,6 +323,13 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
+    }
+
+    .cam-esp-ip {
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      margin-top: 4px;
+      opacity: 0.9;
     }
 
     .card-actions {
@@ -417,7 +399,7 @@
     <section class="panel hero-row">
       <div>
         <div id="activeRoomHeading" class="hero-title">ห้องย่อย: room1</div>
-        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และเลือกห้องย่อยเพื่อตั้งค่า Switcher IP Port ได้จากหน้าหลัก</div>
+        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และกำหนด IP ของ ESP32 แยกตามแต่ละกล้องในห้องย่อย</div>
         <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM | การเชื่อมต่อ: UDP / Tally Bridge | 192.168.31.55:9910</div>
       </div>
       <div class="card-actions">
@@ -458,7 +440,7 @@
 
     <section id="roomSwitcherConfigPanel" class="panel">
       <div class="section-header">
-        <div class="section-title">ตั้งค่า Config ของห้องย่อย (เลือกห้องที่ต้องการแก้ไข)</div>
+        <div class="section-title">ตั้งค่า Config ของห้องย่อย และ IP ของ ESP32 รายกล้อง</div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <label class="field-label" for="editRoomSelect">ห้องที่ตั้งค่า:</label>
           <select id="editRoomSelect" class="field-select" onchange="onEditRoomChange(this.value)"></select>
@@ -488,9 +470,24 @@
           <label class="field-label" for="switcherPort">Port (อัตโนมัติตามรุ่น)</label>
           <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
         </div>
+      </div>
+
+      <div class="cam-ip-grid">
         <div class="field-group">
-          <label class="field-label" for="esp32Ip">IP ของ ESP32 (ถ้ามี)</label>
-          <input id="esp32Ip" class="field-input" type="text" placeholder="192.168.31.100" value="" />
+          <label class="field-label" for="esp32Cam1Ip">ESP32 IP — กล้อง 1 (CAM 1)</label>
+          <input id="esp32Cam1Ip" class="field-input" type="text" placeholder="192.168.31.101" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="esp32Cam2Ip">ESP32 IP — กล้อง 2 (CAM 2)</label>
+          <input id="esp32Cam2Ip" class="field-input" type="text" placeholder="192.168.31.102" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="esp32Cam3Ip">ESP32 IP — กล้อง 3 (CAM 3)</label>
+          <input id="esp32Cam3Ip" class="field-input" type="text" placeholder="192.168.31.103" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="esp32Cam4Ip">ESP32 IP — กล้อง 4 (CAM 4)</label>
+          <input id="esp32Cam4Ip" class="field-input" type="text" placeholder="192.168.31.104" />
         </div>
       </div>
 
@@ -499,21 +496,6 @@
         <div class="card-actions">
           <button id="detectIpBtn" type="button" class="btn" onclick="autoDetectSwitcherIp()">ค้นหา IP Switcher</button>
           <button id="saveConfigBtn" type="button" class="btn btn-primary" onclick="saveSwitcherConfig()">บันทึกการตั้งค่าห้อง</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel qr-card-grid">
-      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-        <div id="roomQrContainer" class="qr-box" aria-label="Room QR Code"></div>
-        <div class="qr-meta">
-          <div class="section-title" style="margin-bottom: 0;">QR Code เปิดห้องบนมือถือ</div>
-          <div class="hero-sub">สแกนด้วยกล้องมือถือเพื่อเปิดหน้าควบคุมห้องย่อยนี้ทันที</div>
-          <div id="mobileRoomUrl" class="mobile-url-box"></div>
-          <div class="card-actions">
-            <button type="button" class="btn" onclick="copyMobileUrl()">คัดลอกลิงก์</button>
-            <a id="mobileRoomDirectLink" href="room.html?room=room1" target="_blank" class="btn btn-admin">เปิดบนแท็บใหม่</a>
-          </div>
         </div>
       </div>
     </section>
@@ -592,7 +574,7 @@
         connectionType: profile.connectionType,
         ip: '192.168.31.55',
         port: profile.port,
-        esp32Ip: '',
+        cameraEsp32Ips: { 1: '', 2: '', 3: '', 4: '' },
         updatedAt: 0
       };
     }
@@ -615,13 +597,15 @@
     const connTypeEl = document.getElementById('connectionTypeInput');
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
-    const esp32IpEl = document.getElementById('esp32Ip');
+    const camIpInputs = {
+      1: document.getElementById('esp32Cam1Ip'),
+      2: document.getElementById('esp32Cam2Ip'),
+      3: document.getElementById('esp32Cam3Ip'),
+      4: document.getElementById('esp32Cam4Ip')
+    };
     const detectIpBtnEl = document.getElementById('detectIpBtn');
     const saveConfigBtnEl = document.getElementById('saveConfigBtn');
     const configStatusEl = document.getElementById('configStatus');
-    const roomQrContainerEl = document.getElementById('roomQrContainer');
-    const mobileRoomUrlEl = document.getElementById('mobileRoomUrl');
-    const mobileRoomDirectLinkEl = document.getElementById('mobileRoomDirectLink');
     const alertBannerEl = document.getElementById('alertBanner');
     const alertBannerTextEl = document.getElementById('alertBannerText');
     const camGridEl = document.getElementById('camGrid');
@@ -633,6 +617,16 @@
     function getSwitcherProfile(modelKey) {
       const normalized = String(modelKey || 'atem').toLowerCase();
       return SWITCHER_PROFILES[normalized] || SWITCHER_PROFILES.atem;
+    }
+
+    function normalizeCamIps(rawIps, fallbackSingleIp = '') {
+      const src = rawIps && typeof rawIps === 'object' ? rawIps : {};
+      return {
+        1: String(src[1] ?? src['1'] ?? fallbackSingleIp ?? '').trim(),
+        2: String(src[2] ?? src['2'] ?? '').trim(),
+        3: String(src[3] ?? src['3'] ?? '').trim(),
+        4: String(src[4] ?? src['4'] ?? '').trim()
+      };
     }
 
     function roomConfigStorageKey(targetId) {
@@ -657,7 +651,7 @@
               connectionType: parsed.connectionType || prof.connectionType,
               ip: parsed.ip || '192.168.31.55',
               port: Number(parsed.port || prof.port),
-              esp32Ip: typeof parsed.esp32Ip === 'string' ? parsed.esp32Ip : '',
+              cameraEsp32Ips: normalizeCamIps(parsed.cameraEsp32Ips, parsed.esp32Ip || ''),
               updatedAt: Number(parsed.updatedAt || 0)
             };
           }
@@ -689,7 +683,9 @@
       modelEl.disabled = !isSuperAdmin;
       ipEl.disabled = !isSuperAdmin;
       portEl.disabled = !isSuperAdmin;
-      esp32IpEl.disabled = !isSuperAdmin;
+      [1, 2, 3, 4].forEach((c) => {
+        camIpInputs[c].disabled = !isSuperAdmin;
+      });
       detectIpBtnEl.disabled = !isSuperAdmin;
       saveConfigBtnEl.disabled = !isSuperAdmin;
       configModeHintEl.textContent = isSuperAdmin
@@ -808,76 +804,7 @@
       fetchRoomFromFirebase(configTargetRoomId, true);
     }
 
-    function getMobileRoomUrl(targetRoomId) {
-      const base = new URL('room.html', window.location.href);
-      base.searchParams.set('room', targetRoomId);
-      return base.toString();
-    }
-
-    function renderQrCode(text) {
-      const size = 21;
-      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function drawFinder(r0, c0) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = r0 + r;
-            const cc = c0 + c;
-            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
-            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
-            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = inOuter && (isBorder || isCenter);
-          }
-        }
-      }
-
-      drawFinder(0, 0);
-      drawFinder(0, size - 7);
-      drawFinder(size - 7, 0);
-
-      for (let i = 8; i < size - 8; i++) {
-        matrix[6][i] = i % 2 === 0;
-        matrix[i][6] = i % 2 === 0;
-      }
-
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-
-      let bitIdx = 0;
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinderArea =
-            (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
-          const isTiming = r === 6 || c === 6;
-          if (!isFinderArea && !isTiming) {
-            const mix = (hash >>> (bitIdx % 24)) ^ ((r * 31 + c * 17 + bitIdx) & 255);
-            matrix[r][c] = (mix & 1) === 1;
-            bitIdx++;
-          }
-        }
-      }
-
-      const cell = 6;
-      const totalPx = size * cell;
-      let rects = '';
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (matrix[r][c]) {
-            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#090d16"/>`;
-          }
-        }
-      }
-
-      roomQrContainerEl.innerHTML =
-        `<svg viewBox="0 0 ${totalPx} ${totalPx}" width="136" height="136" role="img" aria-label="QR Code for ${text}">` +
-        `<rect width="${totalPx}" height="${totalPx}" fill="#ffffff"/>${rects}</svg>`;
-    }
-
-    function updateRoomHeaderAndQr() {
+    function updateRoomHeaderSummary() {
       const currentRoomObj = subRooms[roomId] || { id: roomId, name: roomId, model: roomConfig.model };
       activeRoomHeadingEl.textContent = `ห้องย่อย: ${currentRoomObj.name || roomId} (${roomId})`;
       openRoomLinkEl.href = `room.html?room=${encodeURIComponent(roomId)}`;
@@ -886,26 +813,34 @@
       const profile = getSwitcherProfile(activeRoomCfg.model);
       const connLabel = activeRoomCfg.connectionType || profile.connectionType;
       const portNum = Number(activeRoomCfg.port) || profile.port;
+      const ips = normalizeCamIps(activeRoomCfg.cameraEsp32Ips);
+      const ipSummary = [1, 2, 3, 4]
+        .filter((c) => ips[c])
+        .map((c) => `C${c}:${ips[c]}`)
+        .join(', ');
 
       activeSwitcherSummaryEl.textContent =
         `Switcher: ${profile.label} | การเชื่อมต่อ: ${connLabel} | ${activeRoomCfg.ip || '-'}:${portNum}` +
-        (activeRoomCfg.esp32Ip ? ` | ESP32: ${activeRoomCfg.esp32Ip}` : '');
-
-      const mobileUrl = getMobileRoomUrl(roomId);
-      mobileRoomUrlEl.textContent = mobileUrl;
-      mobileRoomDirectLinkEl.href = mobileUrl;
-      renderQrCode(mobileUrl);
+        (ipSummary ? ` | ESP32: ${ipSummary}` : '');
     }
 
     function renderConfigInputs() {
       const modelKey = roomConfig.model || 'atem';
       const profile = getSwitcherProfile(modelKey);
+      const ips = normalizeCamIps(roomConfig.cameraEsp32Ips);
+
       if (document.activeElement !== modelEl) modelEl.value = modelKey;
       connTypeEl.value = roomConfig.connectionType || profile.connectionType;
       if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
       if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || profile.port;
-      if (document.activeElement !== esp32IpEl) esp32IpEl.value = roomConfig.esp32Ip || '';
-      updateRoomHeaderAndQr();
+
+      [1, 2, 3, 4].forEach((c) => {
+        if (document.activeElement !== camIpInputs[c]) {
+          camIpInputs[c].value = ips[c] || '';
+        }
+      });
+
+      updateRoomHeaderSummary();
     }
 
     async function createSubRoom() {
@@ -927,7 +862,7 @@
         connectionType: profile.connectionType,
         ip: '192.168.31.55',
         port: profile.port,
-        esp32Ip: '',
+        cameraEsp32Ips: { 1: '', 2: '', 3: '', 4: '' },
         updatedAt: Date.now()
       };
       persistRoomConfigLocal(rawId, initCfg);
@@ -988,6 +923,9 @@
 
     function renderCameras() {
       camGridEl.innerHTML = '';
+      const activeRoomCfg = loadSavedRoomConfig(roomId);
+      const ips = normalizeCamIps(activeRoomCfg.cameraEsp32Ips);
+
       [1, 2, 3, 4].forEach((camId) => {
         const state = Number(camStates[camId] || 0);
         const card = document.createElement('article');
@@ -1004,8 +942,13 @@
         stateDiv.className = 'cam-state';
         stateDiv.textContent = getStateName(state);
 
+        const ipDiv = document.createElement('div');
+        ipDiv.className = 'cam-esp-ip';
+        ipDiv.textContent = ips[camId] ? `ESP32 IP: ${ips[camId]}` : 'ESP32 IP: ไม่ได้ระบุ';
+
         topDiv.appendChild(titleDiv);
         topDiv.appendChild(stateDiv);
+        topDiv.appendChild(ipDiv);
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'card-actions';
@@ -1058,7 +1001,10 @@
           connectionType: data.config.connectionType || profile.connectionType,
           ip: data.config.ip || localSavedCfg.ip || '192.168.31.55',
           port: Number(data.config.port || profile.port),
-          esp32Ip: typeof data.config.esp32Ip === 'string' ? data.config.esp32Ip : (localSavedCfg.esp32Ip || ''),
+          cameraEsp32Ips: normalizeCamIps(
+            data.config.cameraEsp32Ips || localSavedCfg.cameraEsp32Ips,
+            data.config.esp32Ip || ''
+          ),
           updatedAt: Number(data.config.updatedAt || 0)
         };
 
@@ -1084,7 +1030,7 @@
           4: Number(s[4] ?? s['4'] ?? 0)
         };
         roomAlert = typeof data.alert === 'string' ? data.alert : '';
-        updateRoomHeaderAndQr();
+        updateRoomHeaderSummary();
         renderAlertBanner();
         renderCameras();
       }
@@ -1129,7 +1075,12 @@
         connectionType: profile.connectionType,
         ip: (ipEl.value || '').trim() || '192.168.31.55',
         port: Number(portEl.value) || profile.port,
-        esp32Ip: (esp32IpEl.value || '').trim(),
+        cameraEsp32Ips: {
+          1: (camIpInputs[1].value || '').trim(),
+          2: (camIpInputs[2].value || '').trim(),
+          3: (camIpInputs[3].value || '').trim(),
+          4: (camIpInputs[4].value || '').trim()
+        },
         updatedAt: Date.now()
       };
 
@@ -1143,6 +1094,7 @@
 
       renderRoomTabs();
       renderConfigInputs();
+      renderCameras();
       await pushRoomState(targetId);
 
       configStatusEl.textContent =
@@ -1175,17 +1127,6 @@
       } catch (e) {}
 
       configStatusEl.textContent = 'ต้องรัน Local Bridge ที่ http://localhost:3000 เพื่อสแกน LAN';
-    }
-
-    function copyMobileUrl() {
-      const url = getMobileRoomUrl(roomId);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).catch(() => {});
-      }
-      configStatusEl.textContent = `คัดลอกลิงก์มือถือของห้อง ${roomId} แล้ว`;
-      setTimeout(() => {
-        configStatusEl.textContent = '';
-      }, 2000);
     }
 
     function setCameraState(camId, state) {
