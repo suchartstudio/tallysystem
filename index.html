@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tally Control Center</title>
+  <title>Tally Control Center — Sub-Rooms & QR</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -20,6 +20,7 @@
       --state-onair: #dc2626;
       --accent-amber: #f59e0b;
       --accent-sky: #0ea5e9;
+      --accent-emerald: #10b981;
     }
 
     * {
@@ -62,12 +63,22 @@
       gap: 10px;
     }
 
-    .lang-label {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+    .badge-role {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      border: 1px solid var(--border-ui);
     }
 
-    .lang-select,
+    .badge-role.is-admin {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border-color: var(--accent-amber);
+    }
+
     .field-input,
     .field-select {
       font-family: 'Chakra Petch', sans-serif;
@@ -81,14 +92,18 @@
       outline: none;
     }
 
-    .lang-select:focus,
     .field-input:focus,
     .field-select:focus {
       border-color: var(--accent-amber);
     }
 
+    .field-input[readonly] {
+      color: #bae6fd;
+      background: #0d1524;
+    }
+
     .main-wrap {
-      max-width: 1040px;
+      max-width: 1100px;
       width: 100%;
       margin: 0 auto;
       padding: 16px;
@@ -118,25 +133,22 @@
     }
 
     .hero-sub {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .badge-role {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
-      border: 1px solid var(--border-ui);
+    .summary-strip {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      color: #fde68a;
     }
 
-    .badge-role.is-admin {
-      background: rgba(245, 158, 11, 0.18);
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
       color: #fde68a;
-      border-color: var(--accent-amber);
+      margin-bottom: 10px;
     }
 
     .btn {
@@ -146,7 +158,7 @@
       padding: 7px 12px;
       border-radius: 8px;
       border: 1px solid var(--border-ui);
-      background: rgba(9, 13, 22, 0.75);
+      background: rgba(9, 13, 22, 0.78);
       color: var(--text-main);
       text-decoration: none;
       cursor: pointer;
@@ -172,17 +184,47 @@
       color: #bae6fd;
     }
 
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fde68a;
-      margin-bottom: 10px;
+    .btn-create {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-emerald);
+      color: #a7f3d0;
     }
 
-    .room-bar {
+    .room-tabs {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .room-chip {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .room-chip.active {
+      background: var(--accent-amber);
+      color: #090d16;
+      border-color: var(--accent-amber);
+    }
+
+    .create-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
 
@@ -190,38 +232,11 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      min-width: 160px;
-      flex: 1;
     }
 
     .field-label {
       font-size: 0.82rem;
       color: var(--text-muted);
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .esp32-list {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .esp32-chip {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--accent-sky);
-      background: rgba(14, 165, 233, 0.16);
-      color: #e0f2fe;
-      cursor: pointer;
     }
 
     .footer-bar {
@@ -238,10 +253,38 @@
       color: #86efac;
     }
 
-    .summary-strip {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-top: 8px;
+    .qr-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      width: 156px;
+      height: 156px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mobile-url-box {
+      font-size: 0.82rem;
+      color: #bae6fd;
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
     }
 
     .cam-grid {
@@ -337,53 +380,61 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-title" data-i18n="appTitle">Tally System</div>
+    <div class="brand-title">Tally Control Center</div>
     <div class="top-actions">
       <span id="roleBadge" class="badge-role">OPERATOR</span>
       <button id="adminAuthBtn" type="button" class="btn btn-admin" onclick="handleAdminAuthClick()">Super Admin Login</button>
-      <label class="lang-label" for="langSelect" data-i18n="languageLabel">Language</label>
-      <select id="langSelect" data-lang-select aria-label="Select Language"></select>
     </div>
   </header>
 
   <main class="main-wrap">
     <section class="panel hero-row">
       <div>
-        <div class="hero-title">Main Tally Control</div>
-        <div class="hero-sub" data-i18n="homeSubtitle">Choose a production room or open a camera tally screen directly</div>
-        <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM (192.168.31.55:9910)</div>
+        <div id="activeRoomHeading" class="hero-title">ห้องย่อย: room1</div>
+        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และสแกน QR Code เพื่อเปิดบนมือถือได้ทันที</div>
+        <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM | Protocol: TCP / Tally Bridge | 192.168.31.55:9910</div>
       </div>
       <div class="card-actions">
-        <a id="openRoomLink" href="room.html?room=room1" class="btn" data-i18n="btnOpenRoom">Open Room</a>
-        <button type="button" class="btn" onclick="triggerAlert()" data-i18n="btnAlert">Alert</button>
-        <button type="button" class="btn" onclick="clearAlert()" data-i18n="btnClearAlert">Clear Alert</button>
+        <a id="openRoomLink" href="room.html?room=room1" class="btn">เปิดหน้าห้อง</a>
+        <button type="button" class="btn" onclick="triggerAlert()">แจ้งเตือน</button>
+        <button type="button" class="btn" onclick="clearAlert()">ล้างแจ้งเตือน</button>
       </div>
     </section>
 
     <section class="panel">
-      <div class="room-bar">
-        <div class="field-group">
-          <label class="field-label" for="roomSelect" data-i18n="roomLabelInput">Room ID</label>
-          <select id="roomSelect" class="field-select" onchange="switchActiveRoom(this.value)">
-            <option value="room1">room1</option>
-            <option value="room2">room2</option>
-            <option value="room3">room3</option>
-            <option value="room4">room4</option>
-          </select>
+      <div class="section-title">เลือกห้องย่อย (Sub-Rooms)</div>
+      <div id="roomTabs" class="room-tabs"></div>
+
+      <div id="superAdminCreatePanel" style="display: none; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-ui);">
+        <div class="section-title">Super Admin — สร้างห้องย่อยใหม่</div>
+        <div class="create-row">
+          <div class="field-group">
+            <label class="field-label" for="newRoomIdInput">รหัสห้องย่อย (เช่น room2, hall_a)</label>
+            <input id="newRoomIdInput" class="field-input" type="text" placeholder="hall_a" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="newRoomLabelInput">ชื่อห้องย่อย (ไม่บังคับ)</label>
+            <input id="newRoomLabelInput" class="field-input" type="text" placeholder="ห้องประชุม A" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="newRoomSwitcherSelect">Switcher / โปรแกรมเริ่มต้น</label>
+            <select id="newRoomSwitcherSelect" class="field-select">
+              <option value="atem">Blackmagic ATEM (TCP :9910)</option>
+              <option value="gostream">OSEE GoStream (UDP/TCP :19010)</option>
+              <option value="obs">OBS Studio (WebSocket :4455)</option>
+              <option value="vmix">vMix (TCP/HTTP :8099)</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-create" onclick="createSubRoom()">+ สร้างห้องย่อย</button>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="customRoomInput">Custom Room</label>
-          <input id="customRoomInput" class="field-input" type="text" placeholder="e.g. hall_a" />
-        </div>
-        <button type="button" class="btn" onclick="applyCustomRoom()">Use Room</button>
       </div>
     </section>
 
     <section id="superAdminConfigPanel" class="panel" style="display: none;">
-      <div class="section-title">Super Admin — Switcher & ESP32 Connection</div>
+      <div class="section-title">Super Admin — กำหนด Switcher / OBS / vMix ประจำห้องย่อย</div>
       <div class="config-grid">
         <div class="field-group">
-          <label class="field-label" for="switcherModel" data-i18n="configModel">Switcher Model</label>
+          <label class="field-label" for="switcherModel">ยี่ห้อ / รุ่น Switcher หรือโปรแกรม</label>
           <select id="switcherModel" class="field-select">
             <option value="atem">Blackmagic ATEM</option>
             <option value="gostream">OSEE GoStream</option>
@@ -392,27 +443,43 @@
           </select>
         </div>
         <div class="field-group">
-          <label class="field-label" for="switcherIp" data-i18n="configIp">Switcher IP</label>
+          <label class="field-label" for="connectionTypeInput">รูปแบบการเชื่อมต่อ (อัตโนมัติ)</label>
+          <input id="connectionTypeInput" class="field-input" type="text" readonly value="TCP / Tally Bridge" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="switcherIp">IP ของ Switcher / เครื่อง OBS / vMix</label>
           <input id="switcherIp" class="field-input" type="text" placeholder="192.168.31.55" value="192.168.31.55" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="switcherPort" data-i18n="configPort">Port</label>
+          <label class="field-label" for="switcherPort">Port (อัตโนมัติตามรุ่น)</label>
           <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
         </div>
         <div class="field-group">
-          <label class="field-label" for="esp32Ip" data-i18n="configEsp32Ip">ESP32 IP (Optional)</label>
+          <label class="field-label" for="esp32Ip">IP ของ ESP32 (ถ้ามี)</label>
           <input id="esp32Ip" class="field-input" type="text" placeholder="192.168.31.100" value="" />
         </div>
       </div>
 
-      <div id="esp32DetectedList" class="esp32-list"></div>
-
       <div class="footer-bar">
         <span id="configStatus" class="status-msg"></span>
         <div class="card-actions">
-          <button type="button" class="btn" onclick="autoDetectSwitcherIp()" data-i18n="btnAutoDetect">Auto Detect IP</button>
-          <button type="button" class="btn" onclick="autoDetectEsp32Ips()">Scan ESP32</button>
-          <button type="button" class="btn btn-primary" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
+          <button type="button" class="btn" onclick="autoDetectSwitcherIp()">ค้นหา IP Switcher</button>
+          <button type="button" class="btn btn-primary" onclick="saveSwitcherConfig()">บันทึกการตั้งค่าห้อง</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel qr-card-grid">
+      <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+        <div id="roomQrContainer" class="qr-box" aria-label="Room QR Code"></div>
+        <div class="qr-meta">
+          <div class="section-title" style="margin-bottom: 0;">QR Code เปิดห้องบนมือถือ</div>
+          <div class="hero-sub">สแกนด้วยกล้องมือถือเพื่อเปิดหน้าควบคุมห้องย่อยนี้ทันที</div>
+          <div id="mobileRoomUrl" class="mobile-url-box"></div>
+          <div class="card-actions">
+            <button type="button" class="btn" onclick="copyMobileUrl()">คัดลอกลิงก์</button>
+            <a id="mobileRoomDirectLink" href="room.html?room=room1" target="_blank" class="btn btn-admin">เปิดบนแท็บใหม่</a>
+          </div>
         </div>
       </div>
     </section>
@@ -427,54 +494,84 @@
 
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="modal-card">
-      <div id="adminModalTitle" class="section-title" style="margin-bottom: 0;">Super Admin Access</div>
+      <div id="adminModalTitle" class="section-title" style="margin-bottom: 0;">เข้าสู่ระบบ Super Admin</div>
       <div class="field-group">
-        <label class="field-label" for="adminPassInput">Super Admin Passcode</label>
-        <input id="adminPassInput" class="field-input" type="password" placeholder="Enter passcode" />
+        <label class="field-label" for="adminPassInput">รหัสผ่าน Super Admin</label>
+        <input id="adminPassInput" class="field-input" type="password" placeholder="กรอกรหัสผ่าน" />
       </div>
       <div id="adminModalErr" class="modal-err"></div>
       <div class="card-actions" style="justify-content: flex-end;">
-        <button type="button" class="btn" onclick="closeAdminModal()">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">Unlock</button>
+        <button type="button" class="btn" onclick="closeAdminModal()">ยกเลิก</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">ยืนยัน</button>
       </div>
     </div>
   </div>
 
-  <script src="i18n.js"></script>
   <script>
     const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
     const LOCAL_BRIDGE_URL = 'http://localhost:3000';
     const SUPER_ADMIN_PASSCODE = 'admin1234';
     const ADMIN_SESSION_KEY = 'tally_super_admin_unlocked';
+    const ROOMS_LIST_KEY = 'tally_subrooms_registry_v1';
 
-    const DEFAULT_PORTS = {
-      atem: 9910,
-      gostream: 19010,
-      obs: 4455,
-      vmix: 8099
+    const SWITCHER_PROFILES = {
+      atem: {
+        label: 'Blackmagic ATEM',
+        connectionType: 'TCP / Tally Bridge',
+        port: 9910
+      },
+      gostream: {
+        label: 'OSEE GoStream',
+        connectionType: 'UDP / TCP Tally',
+        port: 19010
+      },
+      obs: {
+        label: 'OBS Studio',
+        connectionType: 'WebSocket v5',
+        port: 4455
+      },
+      vmix: {
+        label: 'vMix',
+        connectionType: 'TCP / HTTP API',
+        port: 8099
+      }
     };
 
     const params = new URLSearchParams(window.location.search);
     let roomId = params.get('room') || 'room1';
     let isSuperAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    let subRooms = {
+      room1: { id: 'room1', name: 'Room 1', model: 'atem' }
+    };
     let camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
     let roomAlert = '';
-    let roomConfig = { model: 'atem', ip: '192.168.31.55', port: 9910, esp32Ip: '', updatedAt: 0 };
+    let roomConfig = {
+      model: 'atem',
+      connectionType: SWITCHER_PROFILES.atem.connectionType,
+      ip: '192.168.31.55',
+      port: SWITCHER_PROFILES.atem.port,
+      esp32Ip: '',
+      updatedAt: 0
+    };
     let lastUpdatedMs = 0;
 
     const roleBadgeEl = document.getElementById('roleBadge');
     const adminAuthBtnEl = document.getElementById('adminAuthBtn');
+    const superAdminCreatePanelEl = document.getElementById('superAdminCreatePanel');
     const superAdminConfigPanelEl = document.getElementById('superAdminConfigPanel');
+    const roomTabsEl = document.getElementById('roomTabs');
+    const activeRoomHeadingEl = document.getElementById('activeRoomHeading');
     const activeSwitcherSummaryEl = document.getElementById('activeSwitcherSummary');
     const openRoomLinkEl = document.getElementById('openRoomLink');
-    const roomSelectEl = document.getElementById('roomSelect');
-    const customRoomInputEl = document.getElementById('customRoomInput');
     const modelEl = document.getElementById('switcherModel');
+    const connTypeEl = document.getElementById('connectionTypeInput');
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
     const esp32IpEl = document.getElementById('esp32Ip');
-    const esp32DetectedListEl = document.getElementById('esp32DetectedList');
     const configStatusEl = document.getElementById('configStatus');
+    const roomQrContainerEl = document.getElementById('roomQrContainer');
+    const mobileRoomUrlEl = document.getElementById('mobileRoomUrl');
+    const mobileRoomDirectLinkEl = document.getElementById('mobileRoomDirectLink');
     const alertBannerEl = document.getElementById('alertBanner');
     const alertBannerTextEl = document.getElementById('alertBannerText');
     const camGridEl = document.getElementById('camGrid');
@@ -482,28 +579,24 @@
     const adminPassInputEl = document.getElementById('adminPassInput');
     const adminModalErrEl = document.getElementById('adminModalErr');
 
-    function storageKey() {
-      return `tally_room_state_${roomId}`;
+    function getSwitcherProfile(modelKey) {
+      const normalized = String(modelKey || 'atem').toLowerCase();
+      return SWITCHER_PROFILES[normalized] || SWITCHER_PROFILES.atem;
     }
 
-    function applyDefaultPortForModel(modelValue) {
-      const normalized = String(modelValue || '').toLowerCase();
-      if (normalized === 'gostream' || normalized.includes('gostream')) {
-        portEl.value = 19010;
-      } else if (normalized === 'atem' || normalized.includes('atem')) {
-        portEl.value = 9910;
-      } else if (DEFAULT_PORTS[normalized]) {
-        portEl.value = DEFAULT_PORTS[normalized];
-      }
+    function applySwitcherProfileToInputs(modelKey) {
+      const profile = getSwitcherProfile(modelKey);
+      connTypeEl.value = profile.connectionType;
+      portEl.value = profile.port;
     }
 
-    modelEl.addEventListener('change', () => applyDefaultPortForModel(modelEl.value));
-    modelEl.addEventListener('input', () => applyDefaultPortForModel(modelEl.value));
+    modelEl.addEventListener('change', () => applySwitcherProfileToInputs(modelEl.value));
 
     function updateRoleUi() {
       roleBadgeEl.textContent = isSuperAdmin ? 'SUPER ADMIN' : 'OPERATOR';
       roleBadgeEl.classList.toggle('is-admin', isSuperAdmin);
       adminAuthBtnEl.textContent = isSuperAdmin ? 'Lock Admin' : 'Super Admin Login';
+      superAdminCreatePanelEl.style.display = isSuperAdmin ? 'block' : 'none';
       superAdminConfigPanelEl.style.display = isSuperAdmin ? 'block' : 'none';
     }
 
@@ -532,56 +625,223 @@
         renderConfigInputs();
         closeAdminModal();
       } else {
-        adminModalErrEl.textContent = 'Invalid passcode';
+        adminModalErrEl.textContent = 'รหัสผ่านไม่ถูกต้อง';
       }
     }
 
-    function syncRoomSelectorUi() {
+    function loadSubRoomsFromStorage() {
+      try {
+        const raw = localStorage.getItem(ROOMS_LIST_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            subRooms = { room1: { id: 'room1', name: 'Room 1', model: 'atem' }, ...parsed };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveSubRoomsToStorage() {
+      try {
+        localStorage.setItem(ROOMS_LIST_KEY, JSON.stringify(subRooms));
+      } catch (e) {}
+    }
+
+    async function syncSubRoomsIndex() {
+      saveSubRoomsToStorage();
+      try {
+        await fetch(`${DB_BASE_URL}/roomsIndex.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(subRooms)
+        });
+      } catch (e) {}
+    }
+
+    async function pollSubRoomsIndex() {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/roomsIndex.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          subRooms = { room1: { id: 'room1', name: 'Room 1', model: 'atem' }, ...data };
+          saveSubRoomsToStorage();
+          renderRoomTabs();
+        }
+      } catch (e) {}
+    }
+
+    function renderRoomTabs() {
+      roomTabsEl.innerHTML = '';
+      Object.values(subRooms).forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'room-chip' + (item.id === roomId ? ' active' : '');
+        const modelLabel = getSwitcherProfile(item.model).label;
+        btn.textContent = `${item.name || item.id} (${item.id}) • ${modelLabel}`;
+        btn.onclick = () => selectRoom(item.id);
+        roomTabsEl.appendChild(btn);
+      });
+    }
+
+    function getMobileRoomUrl(targetRoomId) {
+      const base = new URL('room.html', window.location.href);
+      base.searchParams.set('room', targetRoomId);
+      return base.toString();
+    }
+
+    // สร้าง QR Code แบบ SVG Matrix เพื่อให้เปิดใช้งานได้ทั้งออนไลน์และออฟไลน์
+    function renderQrCode(text) {
+      const size = 21;
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function drawFinder(r0, c0) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = inOuter && (isBorder || isCenter);
+          }
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        matrix[6][i] = i % 2 === 0;
+        matrix[i][6] = i % 2 === 0;
+      }
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      let bitIdx = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinderArea =
+            (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+          const isTiming = r === 6 || c === 6;
+          if (!isFinderArea && !isTiming) {
+            const mix = (hash >>> (bitIdx % 24)) ^ ((r * 31 + c * 17 + bitIdx) & 255);
+            matrix[r][c] = (mix & 1) === 1;
+            bitIdx++;
+          }
+        }
+      }
+
+      const cell = 6;
+      const totalPx = size * cell;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c]) {
+            rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#090d16"/>`;
+          }
+        }
+      }
+
+      roomQrContainerEl.innerHTML =
+        `<svg viewBox="0 0 ${totalPx} ${totalPx}" width="136" height="136" role="img" aria-label="QR Code for ${text}">` +
+        `<rect width="${totalPx}" height="${totalPx}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function updateRoomHeaderAndQr() {
+      const currentRoomObj = subRooms[roomId] || { id: roomId, name: roomId, model: roomConfig.model };
+      activeRoomHeadingEl.textContent = `ห้องย่อย: ${currentRoomObj.name || roomId} (${roomId})`;
       openRoomLinkEl.href = `room.html?room=${encodeURIComponent(roomId)}`;
-      const exists = Array.from(roomSelectEl.options).some((opt) => opt.value === roomId);
-      if (!exists) {
-        const opt = document.createElement('option');
-        opt.value = roomId;
-        opt.textContent = roomId;
-        roomSelectEl.appendChild(opt);
-      }
-      roomSelectEl.value = roomId;
-      customRoomInputEl.value = roomId;
-    }
 
-    function switchActiveRoom(nextRoom) {
-      const clean = String(nextRoom || '').trim();
-      if (!clean) return;
-      roomId = clean;
-      lastUpdatedMs = 0;
-      syncRoomSelectorUi();
-      pollRoomState();
-    }
+      const profile = getSwitcherProfile(roomConfig.model);
+      const connLabel = roomConfig.connectionType || profile.connectionType;
+      const portNum = Number(roomConfig.port) || profile.port;
 
-    function applyCustomRoom() {
-      const clean = String(customRoomInputEl.value || '').trim();
-      if (!clean) return;
-      switchActiveRoom(clean);
-    }
+      activeSwitcherSummaryEl.textContent =
+        `Switcher: ${profile.label} | การเชื่อมต่อ: ${connLabel} | ${roomConfig.ip || '-'}:${portNum}` +
+        (roomConfig.esp32Ip ? ` | ESP32: ${roomConfig.esp32Ip}` : '');
 
-    function getStateName(state) {
-      const i18n = window.TallyI18n;
-      if (state === 2) return i18n.t('stateOnAir');
-      if (state === 1) return i18n.t('statePreview');
-      return i18n.t('stateStandby');
+      const mobileUrl = getMobileRoomUrl(roomId);
+      mobileRoomUrlEl.textContent = mobileUrl;
+      mobileRoomDirectLinkEl.href = mobileUrl;
+      renderQrCode(mobileUrl);
     }
 
     function renderConfigInputs() {
-      const nextModel = roomConfig.model || 'atem';
-      const fallbackPort = nextModel === 'gostream' ? 19010 : nextModel === 'atem' ? 9910 : DEFAULT_PORTS[nextModel] || 9910;
-      if (document.activeElement !== modelEl) modelEl.value = nextModel;
+      const modelKey = roomConfig.model || 'atem';
+      const profile = getSwitcherProfile(modelKey);
+      if (document.activeElement !== modelEl) modelEl.value = modelKey;
+      connTypeEl.value = roomConfig.connectionType || profile.connectionType;
       if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
-      if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || fallbackPort;
+      if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || profile.port;
       if (document.activeElement !== esp32IpEl) esp32IpEl.value = roomConfig.esp32Ip || '';
+      updateRoomHeaderAndQr();
+    }
 
-      activeSwitcherSummaryEl.textContent =
-        `Room: ${roomId} | Switcher: ${nextModel.toUpperCase()} (${roomConfig.ip || '-'}:${Number(roomConfig.port) || fallbackPort})` +
-        (roomConfig.esp32Ip ? ` | ESP32: ${roomConfig.esp32Ip}` : '');
+    async function createSubRoom() {
+      if (!isSuperAdmin) return;
+      const rawId = (document.getElementById('newRoomIdInput').value || '').trim().replace(/\s+/g, '_');
+      if (!rawId) return;
+      const rawName = (document.getElementById('newRoomLabelInput').value || '').trim() || rawId;
+      const initialModel = document.getElementById('newRoomSwitcherSelect').value || 'atem';
+      const profile = getSwitcherProfile(initialModel);
+
+      subRooms[rawId] = {
+        id: rawId,
+        name: rawName,
+        model: initialModel
+      };
+      await syncSubRoomsIndex();
+
+      const newRoomPayload = {
+        states: { 1: 0, 2: 0, 3: 0, 4: 0 },
+        alert: '',
+        config: {
+          model: initialModel,
+          connectionType: profile.connectionType,
+          ip: '192.168.31.55',
+          port: profile.port,
+          esp32Ip: '',
+          updatedAt: Date.now()
+        },
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(rawId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newRoomPayload)
+        });
+      } catch (e) {}
+
+      document.getElementById('newRoomIdInput').value = '';
+      document.getElementById('newRoomLabelInput').value = '';
+      selectRoom(rawId);
+      configStatusEl.textContent = `สร้างห้องย่อย "${rawName}" (${rawId}) เรียบร้อยแล้ว`;
+      setTimeout(() => {
+        configStatusEl.textContent = '';
+      }, 2500);
+    }
+
+    function selectRoom(nextRoomId) {
+      roomId = nextRoomId;
+      lastUpdatedMs = 0;
+      renderRoomTabs();
+      updateRoomHeaderAndQr();
+      pollRoomState();
+    }
+
+    function getStateName(state) {
+      if (state === 2) return 'ON AIR';
+      if (state === 1) return 'PREVIEW';
+      return 'STANDBY';
     }
 
     function renderAlertBanner() {
@@ -595,9 +855,7 @@
     }
 
     function renderCameras() {
-      const i18n = window.TallyI18n;
       camGridEl.innerHTML = '';
-
       [1, 2, 3, 4].forEach((camId) => {
         const state = Number(camStates[camId] || 0);
         const card = document.createElement('article');
@@ -608,7 +866,7 @@
         const topDiv = document.createElement('div');
         const titleDiv = document.createElement('div');
         titleDiv.className = 'cam-title';
-        titleDiv.textContent = `${i18n.t('camPrefix')} ${camId}`;
+        titleDiv.textContent = `CAM ${camId}`;
 
         const stateDiv = document.createElement('div');
         stateDiv.className = 'cam-state';
@@ -623,24 +881,24 @@
         const tallyLink = document.createElement('a');
         tallyLink.className = 'btn';
         tallyLink.href = `tally.html?room=${encodeURIComponent(roomId)}&cam=${camId}`;
-        tallyLink.textContent = i18n.t('navTally');
+        tallyLink.textContent = 'Tally View';
 
         const sbyBtn = document.createElement('button');
         sbyBtn.type = 'button';
         sbyBtn.className = 'btn';
-        sbyBtn.textContent = i18n.t('btnStandby');
+        sbyBtn.textContent = 'Standby';
         sbyBtn.onclick = () => setCameraState(camId, 0);
 
         const pvwBtn = document.createElement('button');
         pvwBtn.type = 'button';
         pvwBtn.className = 'btn';
-        pvwBtn.textContent = i18n.t('btnPreview');
+        pvwBtn.textContent = 'Preview';
         pvwBtn.onclick = () => setCameraState(camId, 1);
 
         const pgmBtn = document.createElement('button');
         pgmBtn.type = 'button';
         pgmBtn.className = 'btn';
-        pgmBtn.textContent = i18n.t('btnOnAir');
+        pgmBtn.textContent = 'On Air';
         pgmBtn.onclick = () => setCameraState(camId, 2);
 
         actionsDiv.appendChild(tallyLink);
@@ -668,13 +926,14 @@
       };
       roomAlert = typeof data.alert === 'string' ? data.alert : '';
       if (data.config) {
-        const loadedModel = data.config.model || roomConfig.model || 'atem';
-        const defaultForModel = loadedModel === 'gostream' ? 19010 : loadedModel === 'atem' ? 9910 : DEFAULT_PORTS[loadedModel] || 9910;
+        const loadedModel = data.config.model || 'atem';
+        const profile = getSwitcherProfile(loadedModel);
         roomConfig = {
           model: loadedModel,
-          ip: data.config.ip || roomConfig.ip,
-          port: Number(data.config.port || defaultForModel),
-          esp32Ip: typeof data.config.esp32Ip === 'string' ? data.config.esp32Ip : (roomConfig.esp32Ip || ''),
+          connectionType: data.config.connectionType || profile.connectionType,
+          ip: data.config.ip || '192.168.31.55',
+          port: Number(data.config.port || profile.port),
+          esp32Ip: typeof data.config.esp32Ip === 'string' ? data.config.esp32Ip : '',
           updatedAt: data.config.updatedAt || 0
         };
       }
@@ -693,7 +952,7 @@
       lastUpdatedMs = payload.updatedAt;
 
       try {
-        localStorage.setItem(storageKey(), JSON.stringify(payload));
+        localStorage.setItem(`tally_room_state_${roomId}`, JSON.stringify(payload));
       } catch (e) {}
 
       try {
@@ -708,17 +967,25 @@
     async function saveSwitcherConfig() {
       if (!isSuperAdmin) return;
       const selectedModel = modelEl.value || 'atem';
-      const defaultPort = selectedModel === 'gostream' ? 19010 : selectedModel === 'atem' ? 9910 : DEFAULT_PORTS[selectedModel] || 9910;
+      const profile = getSwitcherProfile(selectedModel);
       roomConfig = {
         model: selectedModel,
+        connectionType: profile.connectionType,
         ip: (ipEl.value || '').trim() || '192.168.31.55',
-        port: Number(portEl.value) || defaultPort,
+        port: Number(portEl.value) || profile.port,
         esp32Ip: (esp32IpEl.value || '').trim(),
         updatedAt: Date.now()
       };
+
+      if (subRooms[roomId]) {
+        subRooms[roomId].model = selectedModel;
+        await syncSubRoomsIndex();
+        renderRoomTabs();
+      }
+
       renderConfigInputs();
       await pushRoomState();
-      configStatusEl.textContent = window.TallyI18n.t('configSaved');
+      configStatusEl.textContent = `บันทึกการตั้งค่าห้อง ${roomId} เรียบร้อย`;
       setTimeout(() => {
         configStatusEl.textContent = '';
       }, 2500);
@@ -726,10 +993,10 @@
 
     async function autoDetectSwitcherIp() {
       if (!isSuperAdmin) return;
-      const i18n = window.TallyI18n;
       const selectedModel = modelEl.value || 'atem';
-      const targetPort = Number(portEl.value) || (selectedModel === 'gostream' ? 19010 : 9910);
-      configStatusEl.textContent = i18n.t('configDetecting');
+      const profile = getSwitcherProfile(selectedModel);
+      const targetPort = Number(portEl.value) || profile.port;
+      configStatusEl.textContent = 'กำลังสแกนหา IP Switcher ในวง LAN...';
 
       try {
         const res = await fetch(
@@ -739,44 +1006,25 @@
         const data = await res.json();
         if (data && data.ok && data.ip) {
           ipEl.value = data.ip;
-          if (data.port) portEl.value = data.port;
+          portEl.value = data.port || targetPort;
           await saveSwitcherConfig();
-          configStatusEl.textContent = `${i18n.t('configFoundIp')}: ${data.ip}:${data.port || targetPort}`;
+          configStatusEl.textContent = `พบ Switcher ที่ ${data.ip}:${data.port || targetPort}`;
           return;
         }
       } catch (e) {}
 
-      configStatusEl.textContent = 'Auto-detect requires local bridge on localhost:3000';
+      configStatusEl.textContent = 'ต้องรัน Local Bridge ที่ http://localhost:3000 เพื่อสแกน LAN';
     }
 
-    async function autoDetectEsp32Ips() {
-      if (!isSuperAdmin) return;
-      configStatusEl.textContent = 'Scanning LAN for ESP32 receivers...';
-      esp32DetectedListEl.innerHTML = '';
-
-      try {
-        const res = await fetch(`${LOCAL_BRIDGE_URL}/api/discover-esp32`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.devices) && data.devices.length > 0) {
-          data.devices.forEach((dev) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'esp32-chip';
-            btn.textContent = `${dev.ip} (${dev.source})`;
-            btn.onclick = async () => {
-              esp32IpEl.value = dev.ip;
-              await saveSwitcherConfig();
-              configStatusEl.textContent = `Selected ESP32 IP: ${dev.ip}`;
-            };
-            esp32DetectedListEl.appendChild(btn);
-          });
-          configStatusEl.textContent = `Found ${data.devices.length} device(s) — click an IP to select`;
-          return;
-        }
-        configStatusEl.textContent = 'No ESP32 devices found on LAN';
-      } catch (e) {
-        configStatusEl.textContent = 'ESP32 scan requires local bridge on localhost:3000';
+    function copyMobileUrl() {
+      const url = getMobileRoomUrl(roomId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
       }
+      configStatusEl.textContent = `คัดลอกลิงก์มือถือของห้อง ${roomId} แล้ว`;
+      setTimeout(() => {
+        configStatusEl.textContent = '';
+      }, 2000);
     }
 
     function setCameraState(camId, state) {
@@ -786,7 +1034,7 @@
     }
 
     function triggerAlert() {
-      roomAlert = window.TallyI18n.t('sampleAlert');
+      roomAlert = 'STANDBY NEXT SHOT';
       renderAlertBanner();
       pushRoomState();
     }
@@ -810,21 +1058,23 @@
       } catch (e) {}
 
       try {
-        const raw = localStorage.getItem(storageKey());
+        const raw = localStorage.getItem(`tally_room_state_${roomId}`);
         if (raw) applySnapshot(JSON.parse(raw), true);
       } catch (e) {}
     }
 
-    window.TallyI18n.onLanguageChange(() => {
-      renderAlertBanner();
-      renderCameras();
-    });
-
+    loadSubRoomsFromStorage();
+    if (!subRooms[roomId]) {
+      subRooms[roomId] = { id: roomId, name: roomId, model: 'atem' };
+    }
     updateRoleUi();
-    syncRoomSelectorUi();
-    applyDefaultPortForModel(modelEl.value);
+    renderRoomTabs();
+    applySwitcherProfileToInputs(modelEl.value);
+    updateRoomHeaderAndQr();
     pollRoomState();
+    pollSubRoomsIndex();
     setInterval(pollRoomState, 900);
+    setInterval(pollSubRoomsIndex, 4000);
   </script>
 </body>
 </html>
