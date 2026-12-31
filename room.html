@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Room Tally Monitor</title>
+  <title>Room Tally Control</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -64,7 +64,9 @@
       color: var(--text-muted);
     }
 
-    .lang-select {
+    .lang-select,
+    .field-input,
+    .field-select {
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.9rem;
       font-weight: 600;
@@ -72,12 +74,13 @@
       background: var(--bg-card);
       border: 1px solid var(--border-ui);
       border-radius: 8px;
-      padding: 6px 12px;
-      cursor: pointer;
+      padding: 7px 12px;
       outline: none;
     }
 
-    .lang-select:focus {
+    .lang-select:focus,
+    .field-input:focus,
+    .field-select:focus {
       border-color: var(--accent-amber);
     }
 
@@ -91,11 +94,14 @@
       gap: 16px;
     }
 
-    .room-header-card {
+    .panel-card {
       background: var(--bg-panel);
       border: 1px solid var(--border-ui);
       border-radius: 12px;
       padding: 14px 16px;
+    }
+
+    .room-header-card {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -114,11 +120,45 @@
       margin-top: 2px;
     }
 
+    .config-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fde68a;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .config-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .save-status {
+      font-size: 0.85rem;
+      color: #86efac;
+    }
+
     .alert-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-ui);
-      border-radius: 12px;
-      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -176,11 +216,12 @@
       margin-top: 4px;
     }
 
-    .room-btn {
+    .room-btn,
+    .save-btn {
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
-      padding: 7px 11px;
+      padding: 7px 12px;
       border-radius: 8px;
       border: 1px solid var(--border-ui);
       background: rgba(9, 13, 22, 0.72);
@@ -195,6 +236,12 @@
     .room-btn:hover {
       border-color: #ffffff;
     }
+
+    .save-btn {
+      background: var(--accent-amber);
+      color: #090d16;
+      border-color: var(--accent-amber);
+    }
   </style>
 </head>
 <body>
@@ -207,18 +254,46 @@
   </header>
 
   <main class="room-container">
-    <section class="room-header-card">
+    <section class="panel-card room-header-card">
       <div>
         <div id="roomTitle" class="room-heading">Room: room1</div>
-        <div class="room-sub" data-i18n="selectRoomPrompt">Select a room or camera to open monitor</div>
+        <div class="room-sub" data-i18n="selectRoomPrompt">Live sync active across rooms and cameras</div>
       </div>
       <div class="card-actions">
         <a href="index.html" class="room-btn" data-i18n="navHome">Home</a>
-        <button type="button" class="room-btn" onclick="toggleRoomAlert()" data-i18n="btnAlert">Alert</button>
+        <button type="button" class="room-btn" onclick="triggerRoomAlert()" data-i18n="btnAlert">Alert</button>
+        <button type="button" class="room-btn" onclick="clearRoomAlert()" data-i18n="btnClearAlert">Clear Alert</button>
       </div>
     </section>
 
-    <section id="roomAlertBox" class="alert-box" style="display: none;">
+    <section class="panel-card">
+      <div class="config-title" data-i18n="configTitle">Tally Control / Switcher Settings</div>
+      <div class="config-grid">
+        <div class="field-group">
+          <label class="field-label" for="switcherModel" data-i18n="configModel">Switcher Model</label>
+          <select id="switcherModel" class="field-select">
+            <option value="atem">Blackmagic ATEM Mini</option>
+            <option value="gostream">OSEE GoStream</option>
+            <option value="obs">OBS Studio</option>
+            <option value="vmix">vMix</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="switcherIp" data-i18n="configIp">Switcher IP</label>
+          <input id="switcherIp" class="field-input" type="text" placeholder="192.168.31.55" value="192.168.31.55" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="switcherPort" data-i18n="configPort">Port</label>
+          <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
+        </div>
+      </div>
+      <div class="config-footer">
+        <span id="configStatus" class="save-status"></span>
+        <button type="button" class="save-btn" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
+      </div>
+    </section>
+
+    <section id="roomAlertBox" class="panel-card alert-box" style="display: none;">
       <div id="roomAlertText" class="alert-text"></div>
       <button type="button" class="room-btn" onclick="clearRoomAlert()">✕</button>
     </section>
@@ -228,16 +303,40 @@
 
   <script src="i18n.js"></script>
   <script>
+    const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
     const params = new URLSearchParams(window.location.search);
     const roomId = params.get('room') || 'room1';
+    const STORAGE_ROOM_KEY = `tally_room_state_${roomId}`;
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tally_sync_channel') : null;
+
+    const DEFAULT_PORTS = {
+      atem: 9910,
+      gostream: 19010,
+      obs: 4455,
+      vmix: 8099
+    };
+
     const cameraIds = [1, 2, 3, 4];
-    const camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
-    let roomAlertActive = false;
+    let camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let roomAlert = '';
+    let roomConfig = { model: 'atem', ip: '192.168.31.55', port: 9910, updatedAt: 0 };
+    let lastUpdatedMs = 0;
 
     const roomTitleEl = document.getElementById('roomTitle');
     const camGridEl = document.getElementById('camGrid');
     const roomAlertBoxEl = document.getElementById('roomAlertBox');
     const roomAlertTextEl = document.getElementById('roomAlertText');
+    const modelEl = document.getElementById('switcherModel');
+    const ipEl = document.getElementById('switcherIp');
+    const portEl = document.getElementById('switcherPort');
+    const configStatusEl = document.getElementById('configStatus');
+
+    modelEl.addEventListener('change', () => {
+      const m = modelEl.value;
+      if (DEFAULT_PORTS[m]) {
+        portEl.value = DEFAULT_PORTS[m];
+      }
+    });
 
     function getStateName(state) {
       const i18n = window.TallyI18n;
@@ -249,12 +348,19 @@
     function renderRoomHeader() {
       const i18n = window.TallyI18n;
       roomTitleEl.textContent = `${i18n.t('roomPrefix')}: ${roomId}`;
-      if (roomAlertActive) {
-        roomAlertTextEl.textContent = i18n.t('sampleAlert');
+      if (roomAlert && roomAlert.trim().length > 0) {
+        roomAlertTextEl.textContent = roomAlert;
         roomAlertBoxEl.style.display = 'flex';
       } else {
+        roomAlertTextEl.textContent = '';
         roomAlertBoxEl.style.display = 'none';
       }
+    }
+
+    function renderConfigInputs() {
+      if (document.activeElement !== modelEl) modelEl.value = roomConfig.model || 'atem';
+      if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
+      if (document.activeElement !== portEl) portEl.value = roomConfig.port || DEFAULT_PORTS[modelEl.value] || 9910;
     }
 
     function renderCameras() {
@@ -262,7 +368,7 @@
       camGridEl.innerHTML = '';
 
       cameraIds.forEach((camId) => {
-        const state = camStates[camId] || 0;
+        const state = Number(camStates[camId] || 0);
         const card = document.createElement('article');
         card.className = 'cam-card';
         if (state === 2) card.classList.add('is-onair');
@@ -317,25 +423,131 @@
       });
     }
 
-    function setCameraState(camId, state) {
-      camStates[camId] = state;
+    function applySnapshot(data, fromRemote = false) {
+      if (!data) return;
+      if (fromRemote && data.updatedAt && data.updatedAt < lastUpdatedMs) return;
+
+      lastUpdatedMs = data.updatedAt || Date.now();
+      const s = data.states || {};
+      camStates = {
+        1: Number(s[1] ?? s['1'] ?? 0),
+        2: Number(s[2] ?? s['2'] ?? 0),
+        3: Number(s[3] ?? s['3'] ?? 0),
+        4: Number(s[4] ?? s['4'] ?? 0)
+      };
+      roomAlert = typeof data.alert === 'string' ? data.alert : '';
+      if (data.config) {
+        roomConfig = {
+          model: data.config.model || roomConfig.model,
+          ip: data.config.ip || roomConfig.ip,
+          port: Number(data.config.port || roomConfig.port || 9910),
+          updatedAt: data.config.updatedAt || 0
+        };
+        renderConfigInputs();
+      }
+      renderRoomHeader();
       renderCameras();
     }
 
-    function toggleRoomAlert() {
-      roomAlertActive = !roomAlertActive;
+    async function pushRoomState() {
+      const payload = {
+        states: camStates,
+        alert: roomAlert,
+        config: roomConfig,
+        updatedAt: Date.now()
+      };
+      lastUpdatedMs = payload.updatedAt;
+
+      try {
+        localStorage.setItem(STORAGE_ROOM_KEY, JSON.stringify(payload));
+      } catch (e) {}
+
+      if (channel) {
+        channel.postMessage({ roomId, payload });
+      }
+
+      try {
+        await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(roomId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    async function saveSwitcherConfig() {
+      roomConfig = {
+        model: modelEl.value || 'atem',
+        ip: (ipEl.value || '').trim() || '192.168.31.55',
+        port: Number(portEl.value) || DEFAULT_PORTS[modelEl.value] || 9910,
+        updatedAt: Date.now()
+      };
+      await pushRoomState();
+      configStatusEl.textContent = window.TallyI18n.t('configSaved');
+      setTimeout(() => {
+        configStatusEl.textContent = '';
+      }, 2500);
+    }
+
+    function setCameraState(camId, state) {
+      camStates[camId] = state;
+      renderCameras();
+      pushRoomState();
+    }
+
+    function triggerRoomAlert() {
+      roomAlert = window.TallyI18n.t('sampleAlert');
       renderRoomHeader();
+      pushRoomState();
     }
 
     function clearRoomAlert() {
-      roomAlertActive = false;
+      roomAlert = '';
       renderRoomHeader();
+      pushRoomState();
     }
+
+    async function pollRoomState() {
+      try {
+        const res = await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(roomId)}.json`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            applySnapshot(data, true);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const raw = localStorage.getItem(STORAGE_ROOM_KEY);
+        if (raw) applySnapshot(JSON.parse(raw), true);
+      } catch (e) {}
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        if (ev.data && ev.data.roomId === roomId && ev.data.payload) {
+          applySnapshot(ev.data.payload, true);
+        }
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_ROOM_KEY && e.newValue) {
+        try {
+          applySnapshot(JSON.parse(e.newValue), true);
+        } catch (err) {}
+      }
+    });
 
     window.TallyI18n.onLanguageChange(() => {
       renderRoomHeader();
       renderCameras();
     });
+
+    pollRoomState();
+    setInterval(pollRoomState, 900);
   </script>
 </body>
 </html>
