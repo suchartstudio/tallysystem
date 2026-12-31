@@ -1,115 +1,243 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tally Control - Super Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --border-ui: #2b3a55;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Chakra Petch', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-ui);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lang-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .lang-select,
+    .field-input,
+    .field-select {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 8px;
+      padding: 7px 12px;
+      outline: none;
+    }
+
+    .lang-select:focus,
+    .field-input:focus,
+    .field-select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .main-wrap {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .hero-card,
+    .launcher-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .hero-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .primary-btn {
+      background: var(--accent-amber);
+      color: #090d16;
+      border-color: var(--accent-amber);
+    }
+
+    .secondary-btn {
+      background: var(--bg-card);
+    }
+
+    .secondary-btn:hover {
+      border-color: #ffffff;
+    }
+
+    .room-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-white min-h-screen p-6">
-
-  <!-- หน้า Login Super Admin -->
-  <div id="loginBox" class="max-w-sm mx-auto mt-20 bg-slate-800 p-6 rounded-xl shadow-lg">
-    <h1 class="text-2xl font-bold mb-4 text-center">Super Admin Login</h1>
-    <input id="adminUser" type="text" placeholder="Username" class="w-full p-2 mb-3 rounded bg-slate-700 text-white">
-    <input id="adminPass" type="password" placeholder="Password" class="w-full p-2 mb-4 rounded bg-slate-700 text-white">
-    <button onclick="loginAdmin()" class="w-full bg-blue-600 hover:bg-blue-700 p-2 rounded font-bold">เข้าสู่ระบบ</button>
-  </div>
-
-  <!-- หน้า Dashboard -->
-  <div id="adminPanel" class="hidden max-w-4xl mx-auto">
-    <div class="flex justify-between items-center mb-6">
-      <h1 class="text-2xl font-bold">จัดการระบบไฟคิว Tally (Super Admin)</h1>
-      <button onclick="location.reload()" class="bg-red-600 px-4 py-1 rounded">ออกจากระบบ</button>
+<body>
+  <header class="topbar">
+    <div class="brand-title" data-i18n="appTitle">Tally System</div>
+    <div class="lang-control">
+      <label class="lang-label" for="langSelect" data-i18n="languageLabel">Language</label>
+      <select id="langSelect" data-lang-select aria-label="Select Language"></select>
     </div>
+  </header>
 
-    <!-- สร้าง/แก้ไขห้องย่อย -->
-    <div class="bg-slate-800 p-5 rounded-xl mb-6">
-      <h2 class="text-lg font-bold mb-3">สร้าง / แก้ไขห้องย่อย</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <input id="roomId" placeholder="ID ห้อง (เช่น room1)" class="p-2 rounded bg-slate-700">
-        <input id="roomName" placeholder="ชื่อห้อง/งาน" class="p-2 rounded bg-slate-700">
-        <input id="roomUser" placeholder="User ห้องย่อย" class="p-2 rounded bg-slate-700">
-        <input id="roomPass" placeholder="Password ห้องย่อย" class="p-2 rounded bg-slate-700">
-        <select id="roomMode" class="p-2 rounded bg-slate-700">
-          <option value="Switcher + ESP32 + Phone">Switcher + ESP32 + Phone</option>
-          <option value="Switcher + Phone">Switcher + Phone</option>
-        </select>
-        <select id="roomStatus" class="p-2 rounded bg-slate-700">
-          <option value="open">เปิดใช้งานห้อง</option>
-          <option value="closed">ปิดห้อง</option>
-        </select>
+  <main class="main-wrap">
+    <section class="hero-card">
+      <h1 class="hero-title" data-i18n="appTitle">Tally System</h1>
+      <p class="hero-sub" data-i18n="homeSubtitle">Choose a production room or open a camera tally screen directly</p>
+    </section>
+
+    <section class="launcher-card">
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label" for="roomInput" data-i18n="roomLabelInput">Room ID</label>
+          <input id="roomInput" class="field-input" type="text" value="room1" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="camSelect" data-i18n="camLabelInput">Camera No.</label>
+          <select id="camSelect" class="field-select">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
       </div>
-      <button onclick="saveRoom()" class="mt-4 bg-green-600 hover:bg-green-700 px-6 py-2 rounded font-bold">บันทึกข้อมูลห้อง</button>
-    </div>
 
-    <!-- รายการห้องทั้งหมด -->
-    <div class="bg-slate-800 p-5 rounded-xl">
-      <h2 class="text-lg font-bold mb-3">รายการห้องย่อยทั้งหมด</h2>
-      <div id="roomList" class="space-y-3"></div>
-    </div>
-  </div>
+      <div class="action-row">
+        <button type="button" class="primary-btn" onclick="goRoom()" data-i18n="btnOpenRoom">Open Room</button>
+        <button type="button" class="secondary-btn" onclick="goCamera()" data-i18n="btnOpenCamera">Open Camera</button>
+      </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+      <div class="room-shortcuts">
+        <a href="room.html?room=room1" class="secondary-btn">room1</a>
+        <a href="room.html?room=room2" class="secondary-btn">room2</a>
+        <a href="room.html?room=room3" class="secondary-btn">room3</a>
+        <a href="room.html?room=room4" class="secondary-btn">room4</a>
+      </div>
+    </section>
+  </main>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
-      authDomain: "tally-ff3aa.firebaseapp.com",
-      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "tally-ff3aa",
-      storageBucket: "tally-ff3aa.firebasestorage.app",
-      messagingSenderId: "726565573886",
-      appId: "1:726565573886:web:6756fb732ea43007cd81af"
-    };
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+  <script src="i18n.js"></script>
+  <script>
+    const roomInput = document.getElementById('roomInput');
+    const camSelect = document.getElementById('camSelect');
 
-    window.loginAdmin = () => {
-      const u = document.getElementById('adminUser').value;
-      const p = document.getElementById('adminPass').value;
-      if (u === "suchart" && p === "Tommasi288!") {
-        document.getElementById('loginBox').classList.add('hidden');
-        document.getElementById('adminPanel').classList.remove('hidden');
-        loadRooms();
-      } else {
-        alert("Username หรือ Password ไม่ถูกต้อง!");
-      }
-    };
+    function getCleanRoom() {
+      const val = (roomInput.value || '').trim();
+      return val || 'room1';
+    }
 
-    window.saveRoom = () => {
-      const id = document.getElementById('roomId').value.trim();
-      if (!id) return alert("กรุณากรอก ID ห้อง");
-      set(ref(db, `rooms/${id}/meta`), {
-        name: document.getElementById('roomName').value,
-        user: document.getElementById('roomUser').value,
-        pass: document.getElementById('roomPass').value,
-        status: document.getElementById('roomStatus').value
-      });
-      set(ref(db, `rooms/${id}/config/mode`), document.getElementById('roomMode').value);
-      alert("บันทึกเรียบร้อย!");
-    };
+    function goRoom() {
+      const room = encodeURIComponent(getCleanRoom());
+      window.location.href = `room.html?room=${room}`;
+    }
 
-    function loadRooms() {
-      onValue(ref(db, 'rooms'), (snap) => {
-        const list = document.getElementById('roomList');
-        list.innerHTML = '';
-        const rooms = snap.val() || {};
-        Object.entries(rooms).forEach(([id, data]) => {
-          const meta = data.meta || {};
-          const mode = (data.config && data.config.mode) || "Switcher + ESP32 + Phone";
-          const link = `${location.origin}${location.pathname.replace('index.html', '')}room.html?room=${id}`;
-          list.innerHTML += `
-            <div class="bg-slate-700 p-4 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
-              <div>
-                <div class="font-bold text-lg">${meta.name || id} <span class="text-xs px-2 py-0.5 rounded ${meta.status==='open'?'bg-green-600':'bg-red-600'}">${meta.status || 'open'}</span></div>
-                <div class="text-sm text-slate-300">ID: ${id} | User: ${meta.user} | Pass: ${meta.pass} | โหมด: ${mode}</div>
-              </div>
-              <a href="${link}" target="_blank" class="bg-blue-600 px-3 py-1 rounded text-sm">เปิดห้องย่อย</a>
-            </div>`;
-        });
-      });
+    function goCamera() {
+      const room = encodeURIComponent(getCleanRoom());
+      const cam = encodeURIComponent(camSelect.value || '1');
+      window.location.href = `tally.html?room=${room}&cam=${cam}`;
     }
   </script>
 </body>
