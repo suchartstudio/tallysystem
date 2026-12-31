@@ -1,130 +1,341 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>จัดการห้องย่อย Tally</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room Tally Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --border-ui: #2b3a55;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --state-standby: #1e293b;
+      --state-preview: #15803d;
+      --state-onair: #dc2626;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Chakra Petch', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-ui);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lang-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .lang-select {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .room-container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .room-header-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .room-heading {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .room-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .alert-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fde68a;
+    }
+
+    .cam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .cam-card {
+      background: var(--state-standby);
+      border: 2px solid #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cam-card.is-preview {
+      background: var(--state-preview);
+    }
+
+    .cam-card.is-onair {
+      background: var(--state-onair);
+    }
+
+    .cam-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .cam-state {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .room-btn {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      background: rgba(9, 13, 22, 0.72);
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .room-btn:hover {
+      border-color: #ffffff;
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-white min-h-screen p-6">
-
-  <div id="loginBox" class="max-w-sm mx-auto mt-20 bg-slate-800 p-6 rounded-xl">
-    <h1 class="text-xl font-bold mb-4 text-center">เข้าสู่ระบบห้องย่อย</h1>
-    <input id="u" placeholder="Username" class="w-full p-2 mb-3 rounded bg-slate-700">
-    <input id="p" type="password" placeholder="Password" class="w-full p-2 mb-4 rounded bg-slate-700">
-    <button onclick="loginRoom()" class="w-full bg-green-600 p-2 rounded font-bold">เข้าใช้งาน</button>
-  </div>
-
-  <div id="roomPanel" class="hidden max-w-4xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold">ห้องควบคุม: <span id="roomTitle"></span></h1>
-
-    <!-- ส่งสถานะด่วน -->
-    <div class="bg-slate-800 p-5 rounded-xl">
-      <h2 class="text-lg font-bold mb-3">ส่งสถานะด่วนไปที่จอ ESP32 & มือถือ</h2>
-      <div class="flex flex-wrap gap-2 mb-3">
-        <button onclick="sendAlert('งานกำลังเริ่ม')" class="bg-yellow-600 px-4 py-2 rounded font-bold">งานกำลังเริ่ม</button>
-        <button onclick="sendAlert('พักเบรค')" class="bg-blue-600 px-4 py-2 rounded font-bold">พักเบรค</button>
-        <button onclick="sendAlert('งานจบแล้ว')" class="bg-red-600 px-4 py-2 rounded font-bold">งานจบแล้ว</button>
-        <button onclick="sendAlert('')" class="bg-slate-600 px-4 py-2 rounded">ล้างข้อความ</button>
-      </div>
-      <div class="flex gap-2">
-        <input id="customAlert" placeholder="พิมพ์ข้อความด่วนเอง..." class="flex-1 p-2 rounded bg-slate-700">
-        <button onclick="sendAlert(document.getElementById('customAlert').value)" class="bg-green-600 px-4 py-2 rounded font-bold">ส่ง</button>
-      </div>
+<body>
+  <header class="topbar">
+    <div class="brand-title" data-i18n="appTitle">Tally System</div>
+    <div class="lang-control">
+      <label class="lang-label" for="langSelect" data-i18n="languageLabel">Language</label>
+      <select id="langSelect" data-lang-select aria-label="Select Language"></select>
     </div>
+  </header>
 
-    <!-- ตั้งค่า IP ของ ESP32 -->
-    <div class="bg-slate-800 p-5 rounded-xl">
-      <h2 class="text-lg font-bold mb-3">ตั้งค่า IP ตัวรับ ESP32 (CAM 1 - 4)</h2>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
-        <input id="ip1" placeholder="IP CAM 1" class="p-2 rounded bg-slate-700">
-        <input id="ip2" placeholder="IP CAM 2" class="p-2 rounded bg-slate-700">
-        <input id="ip3" placeholder="IP CAM 3" class="p-2 rounded bg-slate-700">
-        <input id="ip4" placeholder="IP CAM 4" class="p-2 rounded bg-slate-700">
+  <main class="room-container">
+    <section class="room-header-card">
+      <div>
+        <div id="roomTitle" class="room-heading">Room: room1</div>
+        <div class="room-sub" data-i18n="selectRoomPrompt">Select a room or camera to open monitor</div>
       </div>
-      <button onclick="saveIPs()" class="bg-blue-600 px-4 py-2 rounded font-bold">บันทึก IP</button>
-    </div>
+      <div class="card-actions">
+        <a href="index.html" class="room-btn" data-i18n="navHome">Home</a>
+        <button type="button" class="room-btn" onclick="toggleRoomAlert()" data-i18n="btnAlert">Alert</button>
+      </div>
+    </section>
 
-    <!-- QR Code สำหรับมือถือ -->
-    <div class="bg-slate-800 p-5 rounded-xl">
-      <h2 class="text-lg font-bold mb-4">สแกน QR Code เพื่อเปิดหน้าจอ Tally บนมือถือ</h2>
-      <div id="qrGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center"></div>
-    </div>
-  </div>
+    <section id="roomAlertBox" class="alert-box" style="display: none;">
+      <div id="roomAlertText" class="alert-text"></div>
+      <button type="button" class="room-btn" onclick="clearRoomAlert()">✕</button>
+    </section>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    <section id="camGrid" class="cam-grid"></section>
+  </main>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
-      authDomain: "tally-ff3aa.firebaseapp.com",
-      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "tally-ff3aa",
-      storageBucket: "tally-ff3aa.firebasestorage.app",
-      messagingSenderId: "726565573886",
-      appId: "1:726565573886:web:6756fb732ea43007cd81af"
-    };
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    const params = new URLSearchParams(location.search);
+  <script src="i18n.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
     const roomId = params.get('room') || 'room1';
-    document.getElementById('roomTitle').innerText = roomId;
+    const cameraIds = [1, 2, 3, 4];
+    const camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let roomAlertActive = false;
 
-    window.loginRoom = async () => {
-      const snap = await get(ref(db, `rooms/${roomId}/meta`));
-      if (!snap.exists()) return alert("ไม่พบห้องนี้ในระบบ");
-      const meta = snap.val();
-      if (meta.status === 'closed') return alert("ห้องนี้ถูกปิดใช้งานชั่วคราว");
+    const roomTitleEl = document.getElementById('roomTitle');
+    const camGridEl = document.getElementById('camGrid');
+    const roomAlertBoxEl = document.getElementById('roomAlertBox');
+    const roomAlertTextEl = document.getElementById('roomAlertText');
 
-      if (document.getElementById('u').value === meta.user && document.getElementById('p').value === meta.pass) {
-        document.getElementById('loginBox').classList.add('hidden');
-        document.getElementById('roomPanel').classList.remove('hidden');
-        loadConfig();
-        generateQRs();
+    function getStateName(state) {
+      const i18n = window.TallyI18n;
+      if (state === 2) return i18n.t('stateOnAir');
+      if (state === 1) return i18n.t('statePreview');
+      return i18n.t('stateStandby');
+    }
+
+    function renderRoomHeader() {
+      const i18n = window.TallyI18n;
+      roomTitleEl.textContent = `${i18n.t('roomPrefix')}: ${roomId}`;
+      if (roomAlertActive) {
+        roomAlertTextEl.textContent = i18n.t('sampleAlert');
+        roomAlertBoxEl.style.display = 'flex';
       } else {
-        alert("User หรือ Password ห้องไม่ถูกต้อง");
-      }
-    };
-
-    async function loadConfig() {
-      const snap = await get(ref(db, `rooms/${roomId}/config/esp32Ips`));
-      if (snap.exists()) {
-        const ips = snap.val();
-        for (let i = 1; i <= 4; i++) {
-          document.getElementById(`ip${i}`).value = ips[String(i)] || '';
-        }
+        roomAlertBoxEl.style.display = 'none';
       }
     }
 
-    window.saveIPs = () => {
-      update(ref(db, `rooms/${roomId}/config/esp32Ips`), {
-        "1": document.getElementById('ip1').value,
-        "2": document.getElementById('ip2').value,
-        "3": document.getElementById('ip3').value,
-        "4": document.getElementById('ip4').value
+    function renderCameras() {
+      const i18n = window.TallyI18n;
+      camGridEl.innerHTML = '';
+
+      cameraIds.forEach((camId) => {
+        const state = camStates[camId] || 0;
+        const card = document.createElement('article');
+        card.className = 'cam-card';
+        if (state === 2) card.classList.add('is-onair');
+        else if (state === 1) card.classList.add('is-preview');
+
+        const topDiv = document.createElement('div');
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'cam-title';
+        titleDiv.textContent = `${i18n.t('camPrefix')} ${camId}`;
+
+        const stateDiv = document.createElement('div');
+        stateDiv.className = 'cam-state';
+        stateDiv.textContent = getStateName(state);
+
+        topDiv.appendChild(titleDiv);
+        topDiv.appendChild(stateDiv);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'card-actions';
+
+        const openLink = document.createElement('a');
+        openLink.className = 'room-btn';
+        openLink.href = `tally.html?room=${encodeURIComponent(roomId)}&cam=${camId}`;
+        openLink.textContent = i18n.t('navTally');
+
+        const sbyBtn = document.createElement('button');
+        sbyBtn.type = 'button';
+        sbyBtn.className = 'room-btn';
+        sbyBtn.textContent = i18n.t('btnStandby');
+        sbyBtn.onclick = () => setCameraState(camId, 0);
+
+        const pvwBtn = document.createElement('button');
+        pvwBtn.type = 'button';
+        pvwBtn.className = 'room-btn';
+        pvwBtn.textContent = i18n.t('btnPreview');
+        pvwBtn.onclick = () => setCameraState(camId, 1);
+
+        const pgmBtn = document.createElement('button');
+        pgmBtn.type = 'button';
+        pgmBtn.className = 'room-btn';
+        pgmBtn.textContent = i18n.t('btnOnAir');
+        pgmBtn.onclick = () => setCameraState(camId, 2);
+
+        actionsDiv.appendChild(openLink);
+        actionsDiv.appendChild(sbyBtn);
+        actionsDiv.appendChild(pvwBtn);
+        actionsDiv.appendChild(pgmBtn);
+
+        card.appendChild(topDiv);
+        card.appendChild(actionsDiv);
+        camGridEl.appendChild(card);
       });
-      alert("บันทึก IP เรียบร้อย!");
-    };
-
-    window.sendAlert = (msg) => {
-      set(ref(db, `rooms/${roomId}/alert`), { message: msg, ts: Date.now() });
-    };
-
-    function generateQRs() {
-      const base = `${location.origin}${location.pathname.replace('room.html', '')}tally.html`;
-      const grid = document.getElementById('qrGrid');
-      for (let i = 1; i <= 4; i++) {
-        const url = `${base}?room=${roomId}&cam=${i}`;
-        const card = document.createElement('div');
-        card.className = "bg-white text-black p-3 rounded-lg flex flex-col items-center";
-        card.innerHTML = `<div class="font-bold mb-2">CAM ${i}</div><div id="qr${i}"></div><a href="${url}" target="_blank" class="text-xs text-blue-600 mt-2 underline">เปิดลิงก์</a>`;
-        grid.appendChild(card);
-        new QRCode(document.getElementById(`qr${i}`), { text: url, width: 120, height: 120 });
-      }
     }
+
+    function setCameraState(camId, state) {
+      camStates[camId] = state;
+      renderCameras();
+    }
+
+    function toggleRoomAlert() {
+      roomAlertActive = !roomAlertActive;
+      renderRoomHeader();
+    }
+
+    function clearRoomAlert() {
+      roomAlertActive = false;
+      renderRoomHeader();
+    }
+
+    window.TallyI18n.onLanguageChange(() => {
+      renderRoomHeader();
+      renderCameras();
+    });
   </script>
 </body>
 </html>
