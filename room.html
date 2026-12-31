@@ -11,7 +11,6 @@
     :root {
       --bg-app: #090d16;
       --bg-panel: #111827;
-      --bg-card: #162033;
       --border-ui: #2b3a55;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -64,26 +63,6 @@
       color: var(--text-muted);
     }
 
-    .lang-select,
-    .field-input,
-    .field-select {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-main);
-      background: var(--bg-card);
-      border: 1px solid var(--border-ui);
-      border-radius: 8px;
-      padding: 7px 12px;
-      outline: none;
-    }
-
-    .lang-select:focus,
-    .field-input:focus,
-    .field-select:focus {
-      border-color: var(--accent-amber);
-    }
-
     .room-container {
       max-width: 960px;
       width: 100%;
@@ -120,65 +99,10 @@
       margin-top: 2px;
     }
 
-    .config-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #fde68a;
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .field-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .esp32-list {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .esp32-chip {
-      font-family: 'Chakra Petch', sans-serif;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #38bdf8;
-      background: rgba(14, 165, 233, 0.14);
-      color: #bae6fd;
-      cursor: pointer;
-    }
-
-    .esp32-chip:hover {
-      background: rgba(14, 165, 233, 0.28);
-    }
-
-    .config-footer {
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .save-status {
+    .switcher-pill {
+      margin-top: 6px;
       font-size: 0.85rem;
-      color: #86efac;
+      color: #fde68a;
     }
 
     .alert-box {
@@ -239,9 +163,7 @@
       margin-top: 4px;
     }
 
-    .room-btn,
-    .save-btn,
-    .detect-btn {
+    .room-btn {
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
@@ -257,15 +179,8 @@
       justify-content: center;
     }
 
-    .room-btn:hover,
-    .detect-btn:hover {
+    .room-btn:hover {
       border-color: #ffffff;
-    }
-
-    .save-btn {
-      background: var(--accent-amber);
-      color: #090d16;
-      border-color: var(--accent-amber);
     }
   </style>
 </head>
@@ -283,49 +198,12 @@
       <div>
         <div id="roomTitle" class="room-heading">Room: room1</div>
         <div class="room-sub" data-i18n="selectRoomPrompt">Live sync active across rooms and cameras</div>
+        <div id="switcherSummary" class="switcher-pill">Switcher: ATEM (192.168.31.55:9910)</div>
       </div>
       <div class="card-actions">
         <a href="index.html" class="room-btn" data-i18n="navHome">Home</a>
         <button type="button" class="room-btn" onclick="triggerRoomAlert()" data-i18n="btnAlert">Alert</button>
         <button type="button" class="room-btn" onclick="clearRoomAlert()" data-i18n="btnClearAlert">Clear Alert</button>
-      </div>
-    </section>
-
-    <section class="panel-card">
-      <div class="config-title" data-i18n="configTitle">Tally Control / Switcher & ESP32 Settings</div>
-      <div class="config-grid">
-        <div class="field-group">
-          <label class="field-label" for="switcherModel" data-i18n="configModel">Switcher Model</label>
-          <select id="switcherModel" class="field-select">
-            <option value="atem">Blackmagic ATEM</option>
-            <option value="gostream">OSEE GoStream</option>
-            <option value="obs">OBS Studio</option>
-            <option value="vmix">vMix</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="switcherIp" data-i18n="configIp">Switcher IP</label>
-          <input id="switcherIp" class="field-input" type="text" placeholder="192.168.31.55" value="192.168.31.55" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="switcherPort" data-i18n="configPort">Port</label>
-          <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="esp32Ip" data-i18n="configEsp32Ip">ESP32 IP (Optional)</label>
-          <input id="esp32Ip" class="field-input" type="text" placeholder="192.168.31.100" value="" />
-        </div>
-      </div>
-
-      <div id="esp32DetectedList" class="esp32-list"></div>
-
-      <div class="config-footer">
-        <span id="configStatus" class="save-status"></span>
-        <div class="card-actions">
-          <button type="button" class="detect-btn" onclick="autoDetectSwitcherIp()" data-i18n="btnAutoDetect">Auto Detect IP</button>
-          <button type="button" class="detect-btn" onclick="autoDetectEsp32Ips()">Scan ESP32</button>
-          <button type="button" class="save-btn" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
-        </div>
       </div>
     </section>
 
@@ -340,18 +218,9 @@
   <script src="i18n.js"></script>
   <script>
     const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
-    const LOCAL_BRIDGE_URL = 'http://localhost:3000';
     const params = new URLSearchParams(window.location.search);
     const roomId = params.get('room') || 'room1';
     const STORAGE_ROOM_KEY = `tally_room_state_${roomId}`;
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('tally_sync_channel') : null;
-
-    const DEFAULT_PORTS = {
-      atem: 9910,
-      gostream: 19010,
-      obs: 4455,
-      vmix: 8099
-    };
 
     const cameraIds = [1, 2, 3, 4];
     let camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -360,33 +229,10 @@
     let lastUpdatedMs = 0;
 
     const roomTitleEl = document.getElementById('roomTitle');
+    const switcherSummaryEl = document.getElementById('switcherSummary');
     const camGridEl = document.getElementById('camGrid');
     const roomAlertBoxEl = document.getElementById('roomAlertBox');
     const roomAlertTextEl = document.getElementById('roomAlertText');
-    const modelEl = document.getElementById('switcherModel');
-    const ipEl = document.getElementById('switcherIp');
-    const portEl = document.getElementById('switcherPort');
-    const esp32IpEl = document.getElementById('esp32Ip');
-    const esp32DetectedListEl = document.getElementById('esp32DetectedList');
-    const configStatusEl = document.getElementById('configStatus');
-
-    function applyDefaultPortForModel(modelValue) {
-      const normalized = String(modelValue || '').toLowerCase();
-      if (normalized === 'gostream' || normalized.includes('gostream')) {
-        portEl.value = 19010;
-      } else if (normalized === 'atem' || normalized.includes('atem')) {
-        portEl.value = 9910;
-      } else if (DEFAULT_PORTS[normalized]) {
-        portEl.value = DEFAULT_PORTS[normalized];
-      }
-    }
-
-    function handleModelSelectionChange() {
-      applyDefaultPortForModel(modelEl.value);
-    }
-
-    modelEl.addEventListener('change', handleModelSelectionChange);
-    modelEl.addEventListener('input', handleModelSelectionChange);
 
     function getStateName(state) {
       const i18n = window.TallyI18n;
@@ -398,6 +244,10 @@
     function renderRoomHeader() {
       const i18n = window.TallyI18n;
       roomTitleEl.textContent = `${i18n.t('roomPrefix')}: ${roomId}`;
+      switcherSummaryEl.textContent =
+        `Switcher: ${(roomConfig.model || 'atem').toUpperCase()} (${roomConfig.ip || '-'}:${roomConfig.port || 9910})` +
+        (roomConfig.esp32Ip ? ` | ESP32: ${roomConfig.esp32Ip}` : '');
+
       if (roomAlert && roomAlert.trim().length > 0) {
         roomAlertTextEl.textContent = roomAlert;
         roomAlertBoxEl.style.display = 'flex';
@@ -405,15 +255,6 @@
         roomAlertTextEl.textContent = '';
         roomAlertBoxEl.style.display = 'none';
       }
-    }
-
-    function renderConfigInputs() {
-      const nextModel = roomConfig.model || 'atem';
-      const fallbackPort = nextModel === 'gostream' ? 19010 : nextModel === 'atem' ? 9910 : DEFAULT_PORTS[nextModel] || 9910;
-      if (document.activeElement !== modelEl) modelEl.value = nextModel;
-      if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
-      if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || fallbackPort;
-      if (document.activeElement !== esp32IpEl) esp32IpEl.value = roomConfig.esp32Ip || '';
     }
 
     function renderCameras() {
@@ -490,16 +331,13 @@
       };
       roomAlert = typeof data.alert === 'string' ? data.alert : '';
       if (data.config) {
-        const loadedModel = data.config.model || roomConfig.model || 'atem';
-        const defaultForModel = loadedModel === 'gostream' ? 19010 : loadedModel === 'atem' ? 9910 : DEFAULT_PORTS[loadedModel] || 9910;
         roomConfig = {
-          model: loadedModel,
+          model: data.config.model || roomConfig.model,
           ip: data.config.ip || roomConfig.ip,
-          port: Number(data.config.port || defaultForModel),
+          port: Number(data.config.port || 9910),
           esp32Ip: typeof data.config.esp32Ip === 'string' ? data.config.esp32Ip : (roomConfig.esp32Ip || ''),
           updatedAt: data.config.updatedAt || 0
         };
-        renderConfigInputs();
       }
       renderRoomHeader();
       renderCameras();
@@ -518,10 +356,6 @@
         localStorage.setItem(STORAGE_ROOM_KEY, JSON.stringify(payload));
       } catch (e) {}
 
-      if (channel) {
-        channel.postMessage({ roomId, payload });
-      }
-
       try {
         await fetch(`${DB_BASE_URL}/rooms/${encodeURIComponent(roomId)}.json`, {
           method: 'PUT',
@@ -529,76 +363,6 @@
           body: JSON.stringify(payload)
         });
       } catch (e) {}
-    }
-
-    async function saveSwitcherConfig() {
-      const selectedModel = modelEl.value || 'atem';
-      const defaultPort = selectedModel === 'gostream' ? 19010 : selectedModel === 'atem' ? 9910 : DEFAULT_PORTS[selectedModel] || 9910;
-      roomConfig = {
-        model: selectedModel,
-        ip: (ipEl.value || '').trim() || '192.168.31.55',
-        port: Number(portEl.value) || defaultPort,
-        esp32Ip: (esp32IpEl.value || '').trim(),
-        updatedAt: Date.now()
-      };
-      await pushRoomState();
-      configStatusEl.textContent = window.TallyI18n.t('configSaved');
-      setTimeout(() => {
-        configStatusEl.textContent = '';
-      }, 2500);
-    }
-
-    async function autoDetectSwitcherIp() {
-      const i18n = window.TallyI18n;
-      const selectedModel = modelEl.value || 'atem';
-      const targetPort = Number(portEl.value) || (selectedModel === 'gostream' ? 19010 : 9910);
-      configStatusEl.textContent = i18n.t('configDetecting');
-
-      try {
-        const res = await fetch(
-          `${LOCAL_BRIDGE_URL}/api/discover-switcher?model=${encodeURIComponent(selectedModel)}&port=${encodeURIComponent(targetPort)}`,
-          { cache: 'no-store' }
-        );
-        const data = await res.json();
-        if (data && data.ok && data.ip) {
-          ipEl.value = data.ip;
-          if (data.port) portEl.value = data.port;
-          await saveSwitcherConfig();
-          configStatusEl.textContent = `${i18n.t('configFoundIp')}: ${data.ip}:${data.port || targetPort}`;
-          return;
-        }
-      } catch (e) {}
-
-      configStatusEl.textContent = 'Auto-detect requires local bridge on localhost:3000';
-    }
-
-    async function autoDetectEsp32Ips() {
-      configStatusEl.textContent = 'Scanning LAN for ESP32 receivers...';
-      esp32DetectedListEl.innerHTML = '';
-
-      try {
-        const res = await fetch(`${LOCAL_BRIDGE_URL}/api/discover-esp32`, { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.devices) && data.devices.length > 0) {
-          data.devices.forEach((dev) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'esp32-chip';
-            btn.textContent = `${dev.ip} (${dev.source})`;
-            btn.onclick = async () => {
-              esp32IpEl.value = dev.ip;
-              await saveSwitcherConfig();
-              configStatusEl.textContent = `Selected ESP32 IP: ${dev.ip}`;
-            };
-            esp32DetectedListEl.appendChild(btn);
-          });
-          configStatusEl.textContent = `Found ${data.devices.length} device(s) — click an IP to select`;
-          return;
-        }
-        configStatusEl.textContent = 'No ESP32 devices found on LAN';
-      } catch (e) {
-        configStatusEl.textContent = 'ESP32 scan requires local bridge on localhost:3000';
-      }
     }
 
     function setCameraState(camId, state) {
@@ -637,28 +401,11 @@
       } catch (e) {}
     }
 
-    if (channel) {
-      channel.onmessage = (ev) => {
-        if (ev.data && ev.data.roomId === roomId && ev.data.payload) {
-          applySnapshot(ev.data.payload, true);
-        }
-      };
-    }
-
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_ROOM_KEY && e.newValue) {
-        try {
-          applySnapshot(JSON.parse(e.newValue), true);
-        } catch (err) {}
-      }
-    });
-
     window.TallyI18n.onLanguageChange(() => {
       renderRoomHeader();
       renderCameras();
     });
 
-    applyDefaultPortForModel(modelEl.value);
     pollRoomState();
     setInterval(pollRoomState, 900);
   </script>
