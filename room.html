@@ -144,6 +144,29 @@
       color: var(--text-muted);
     }
 
+    .esp32-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .esp32-chip {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+      color: #bae6fd;
+      cursor: pointer;
+    }
+
+    .esp32-chip:hover {
+      background: rgba(14, 165, 233, 0.28);
+    }
+
     .config-footer {
       margin-top: 12px;
       display: flex;
@@ -293,10 +316,14 @@
           <input id="esp32Ip" class="field-input" type="text" placeholder="192.168.31.100" value="" />
         </div>
       </div>
+
+      <div id="esp32DetectedList" class="esp32-list"></div>
+
       <div class="config-footer">
         <span id="configStatus" class="save-status"></span>
         <div class="card-actions">
           <button type="button" class="detect-btn" onclick="autoDetectSwitcherIp()" data-i18n="btnAutoDetect">Auto Detect IP</button>
+          <button type="button" class="detect-btn" onclick="autoDetectEsp32Ips()">Scan ESP32</button>
           <button type="button" class="save-btn" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
         </div>
       </div>
@@ -340,6 +367,7 @@
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
     const esp32IpEl = document.getElementById('esp32Ip');
+    const esp32DetectedListEl = document.getElementById('esp32DetectedList');
     const configStatusEl = document.getElementById('configStatus');
 
     function applyDefaultPortForModel(modelValue) {
@@ -542,6 +570,35 @@
       } catch (e) {}
 
       configStatusEl.textContent = 'Auto-detect requires local bridge on localhost:3000';
+    }
+
+    async function autoDetectEsp32Ips() {
+      configStatusEl.textContent = 'Scanning LAN for ESP32 receivers...';
+      esp32DetectedListEl.innerHTML = '';
+
+      try {
+        const res = await fetch(`${LOCAL_BRIDGE_URL}/api/discover-esp32`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.devices) && data.devices.length > 0) {
+          data.devices.forEach((dev) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'esp32-chip';
+            btn.textContent = `${dev.ip} (${dev.source})`;
+            btn.onclick = async () => {
+              esp32IpEl.value = dev.ip;
+              await saveSwitcherConfig();
+              configStatusEl.textContent = `Selected ESP32 IP: ${dev.ip}`;
+            };
+            esp32DetectedListEl.appendChild(btn);
+          });
+          configStatusEl.textContent = `Found ${data.devices.length} device(s) — click an IP to select`;
+          return;
+        }
+        configStatusEl.textContent = 'No ESP32 devices found on LAN';
+      } catch (e) {
+        configStatusEl.textContent = 'ESP32 scan requires local bridge on localhost:3000';
+      }
     }
 
     function setCameraState(camId, state) {
