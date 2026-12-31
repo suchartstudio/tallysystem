@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tally Control Center — Sub-Rooms & QR</title>
+  <title>Tally Control Center — Sub-Rooms & Super Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -97,13 +97,16 @@
       border-color: var(--accent-amber);
     }
 
-    .field-input[readonly] {
+    .field-input[readonly],
+    .field-input:disabled,
+    .field-select:disabled {
+      opacity: 0.72;
       color: #bae6fd;
       background: #0d1524;
     }
 
     .main-wrap {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
       margin: 0 auto;
       padding: 16px;
@@ -144,11 +147,24 @@
       color: #fde68a;
     }
 
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .section-title {
       font-size: 1rem;
       font-weight: 700;
       color: #fde68a;
       margin-bottom: 10px;
+    }
+
+    .section-header .section-title {
+      margin-bottom: 0;
     }
 
     .btn {
@@ -168,8 +184,13 @@
       gap: 6px;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       border-color: #ffffff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -237,6 +258,11 @@
     .field-label {
       font-size: 0.82rem;
       color: var(--text-muted);
+    }
+
+    .lock-note {
+      font-size: 0.82rem;
+      color: #94a3b8;
     }
 
     .footer-bar {
@@ -361,7 +387,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: var(--bg-panel);
       border: 1px solid var(--border-ui);
       border-radius: 12px;
@@ -391,8 +417,8 @@
     <section class="panel hero-row">
       <div>
         <div id="activeRoomHeading" class="hero-title">ห้องย่อย: room1</div>
-        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และสแกน QR Code เพื่อเปิดบนมือถือได้ทันที</div>
-        <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM | Protocol: TCP / Tally Bridge | 192.168.31.55:9910</div>
+        <div class="hero-sub">ควบคุมสถานะกล้อง แจ้งเตือน และดู/ตั้งค่า Switcher IP Port ของห้องย่อยได้จากหน้าหลัก</div>
+        <div id="activeSwitcherSummary" class="summary-strip">Switcher: ATEM | การเชื่อมต่อ: TCP / Tally Bridge | 192.168.31.55:9910</div>
       </div>
       <div class="card-actions">
         <a id="openRoomLink" href="room.html?room=room1" class="btn">เปิดหน้าห้อง</a>
@@ -430,8 +456,11 @@
       </div>
     </section>
 
-    <section id="superAdminConfigPanel" class="panel" style="display: none;">
-      <div class="section-title">Super Admin — กำหนด Switcher / OBS / vMix ประจำห้องย่อย</div>
+    <section id="roomSwitcherConfigPanel" class="panel">
+      <div class="section-header">
+        <div class="section-title">ตั้งค่า Switcher / IP / Port ของห้องย่อย</div>
+        <span id="configModeHint" class="lock-note">โหมดดูข้อมูล (ล็อกอิน Super Admin เพื่อแก้ไข)</span>
+      </div>
       <div class="config-grid">
         <div class="field-group">
           <label class="field-label" for="switcherModel">ยี่ห้อ / รุ่น Switcher หรือโปรแกรม</label>
@@ -463,8 +492,8 @@
       <div class="footer-bar">
         <span id="configStatus" class="status-msg"></span>
         <div class="card-actions">
-          <button type="button" class="btn" onclick="autoDetectSwitcherIp()">ค้นหา IP Switcher</button>
-          <button type="button" class="btn btn-primary" onclick="saveSwitcherConfig()">บันทึกการตั้งค่าห้อง</button>
+          <button id="detectIpBtn" type="button" class="btn" onclick="autoDetectSwitcherIp()">ค้นหา IP Switcher</button>
+          <button id="saveConfigBtn" type="button" class="btn btn-primary" onclick="saveSwitcherConfig()">บันทึกการตั้งค่าห้อง</button>
         </div>
       </div>
     </section>
@@ -496,8 +525,12 @@
     <div class="modal-card">
       <div id="adminModalTitle" class="section-title" style="margin-bottom: 0;">เข้าสู่ระบบ Super Admin</div>
       <div class="field-group">
-        <label class="field-label" for="adminPassInput">รหัสผ่าน Super Admin</label>
-        <input id="adminPassInput" class="field-input" type="password" placeholder="กรอกรหัสผ่าน" />
+        <label class="field-label" for="adminUserInput">Username</label>
+        <input id="adminUserInput" class="field-input" type="text" placeholder="suchart" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="adminPassInput">Password</label>
+        <input id="adminPassInput" class="field-input" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" />
       </div>
       <div id="adminModalErr" class="modal-err"></div>
       <div class="card-actions" style="justify-content: flex-end;">
@@ -510,7 +543,8 @@
   <script>
     const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
     const LOCAL_BRIDGE_URL = 'http://localhost:3000';
-    const SUPER_ADMIN_PASSCODE = 'admin1234';
+    const SUPER_ADMIN_USER = 'suchart';
+    const SUPER_ADMIN_PASS = 'Tommasi288!';
     const ADMIN_SESSION_KEY = 'tally_super_admin_unlocked';
     const ROOMS_LIST_KEY = 'tally_subrooms_registry_v1';
 
@@ -558,7 +592,7 @@
     const roleBadgeEl = document.getElementById('roleBadge');
     const adminAuthBtnEl = document.getElementById('adminAuthBtn');
     const superAdminCreatePanelEl = document.getElementById('superAdminCreatePanel');
-    const superAdminConfigPanelEl = document.getElementById('superAdminConfigPanel');
+    const configModeHintEl = document.getElementById('configModeHint');
     const roomTabsEl = document.getElementById('roomTabs');
     const activeRoomHeadingEl = document.getElementById('activeRoomHeading');
     const activeSwitcherSummaryEl = document.getElementById('activeSwitcherSummary');
@@ -568,6 +602,8 @@
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
     const esp32IpEl = document.getElementById('esp32Ip');
+    const detectIpBtnEl = document.getElementById('detectIpBtn');
+    const saveConfigBtnEl = document.getElementById('saveConfigBtn');
     const configStatusEl = document.getElementById('configStatus');
     const roomQrContainerEl = document.getElementById('roomQrContainer');
     const mobileRoomUrlEl = document.getElementById('mobileRoomUrl');
@@ -576,6 +612,7 @@
     const alertBannerTextEl = document.getElementById('alertBannerText');
     const camGridEl = document.getElementById('camGrid');
     const adminModalEl = document.getElementById('adminModal');
+    const adminUserInputEl = document.getElementById('adminUserInput');
     const adminPassInputEl = document.getElementById('adminPassInput');
     const adminModalErrEl = document.getElementById('adminModalErr');
 
@@ -593,11 +630,20 @@
     modelEl.addEventListener('change', () => applySwitcherProfileToInputs(modelEl.value));
 
     function updateRoleUi() {
-      roleBadgeEl.textContent = isSuperAdmin ? 'SUPER ADMIN' : 'OPERATOR';
+      roleBadgeEl.textContent = isSuperAdmin ? 'SUPER ADMIN (suchart)' : 'OPERATOR';
       roleBadgeEl.classList.toggle('is-admin', isSuperAdmin);
       adminAuthBtnEl.textContent = isSuperAdmin ? 'Lock Admin' : 'Super Admin Login';
       superAdminCreatePanelEl.style.display = isSuperAdmin ? 'block' : 'none';
-      superAdminConfigPanelEl.style.display = isSuperAdmin ? 'block' : 'none';
+
+      modelEl.disabled = !isSuperAdmin;
+      ipEl.disabled = !isSuperAdmin;
+      portEl.disabled = !isSuperAdmin;
+      esp32IpEl.disabled = !isSuperAdmin;
+      detectIpBtnEl.disabled = !isSuperAdmin;
+      saveConfigBtnEl.disabled = !isSuperAdmin;
+      configModeHintEl.textContent = isSuperAdmin
+        ? 'ปลดล็อกแก้ไขการตั้งค่า Switcher / IP / Port แล้ว'
+        : 'โหมดดูข้อมูล (ล็อกอิน Super Admin เพื่อแก้ไข)';
     }
 
     function handleAdminAuthClick() {
@@ -608,9 +654,10 @@
         return;
       }
       adminModalErrEl.textContent = '';
+      adminUserInputEl.value = '';
       adminPassInputEl.value = '';
       adminModalEl.classList.add('open');
-      adminPassInputEl.focus();
+      adminUserInputEl.focus();
     }
 
     function closeAdminModal() {
@@ -618,14 +665,16 @@
     }
 
     function submitAdminLogin() {
-      if (adminPassInputEl.value === SUPER_ADMIN_PASSCODE) {
+      const enteredUser = (adminUserInputEl.value || '').trim();
+      const enteredPass = adminPassInputEl.value || '';
+      if (enteredUser === SUPER_ADMIN_USER && enteredPass === SUPER_ADMIN_PASS) {
         isSuperAdmin = true;
         sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
         updateRoleUi();
         renderConfigInputs();
         closeAdminModal();
       } else {
-        adminModalErrEl.textContent = 'รหัสผ่านไม่ถูกต้อง';
+        adminModalErrEl.textContent = 'Username หรือ Password ไม่ถูกต้อง';
       }
     }
 
@@ -690,7 +739,6 @@
       return base.toString();
     }
 
-    // สร้าง QR Code แบบ SVG Matrix เพื่อให้เปิดใช้งานได้ทั้งออนไลน์และออฟไลน์
     function renderQrCode(text) {
       const size = 21;
       const matrix = Array.from({ length: size }, () => Array(size).fill(false));
