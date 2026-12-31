@@ -272,7 +272,7 @@
         <div class="field-group">
           <label class="field-label" for="switcherModel" data-i18n="configModel">Switcher Model</label>
           <select id="switcherModel" class="field-select">
-            <option value="atem">Blackmagic ATEM Mini</option>
+            <option value="atem">Blackmagic ATEM</option>
             <option value="gostream">OSEE GoStream</option>
             <option value="obs">OBS Studio</option>
             <option value="vmix">vMix</option>
@@ -331,12 +331,23 @@
     const portEl = document.getElementById('switcherPort');
     const configStatusEl = document.getElementById('configStatus');
 
-    modelEl.addEventListener('change', () => {
-      const m = modelEl.value;
-      if (DEFAULT_PORTS[m]) {
-        portEl.value = DEFAULT_PORTS[m];
+    function applyDefaultPortForModel(modelValue) {
+      const normalized = String(modelValue || '').toLowerCase();
+      if (normalized === 'gostream' || normalized.includes('gostream')) {
+        portEl.value = 19010;
+      } else if (normalized === 'atem' || normalized.includes('atem')) {
+        portEl.value = 9910;
+      } else if (DEFAULT_PORTS[normalized]) {
+        portEl.value = DEFAULT_PORTS[normalized];
       }
-    });
+    }
+
+    function handleModelSelectionChange() {
+      applyDefaultPortForModel(modelEl.value);
+    }
+
+    modelEl.addEventListener('change', handleModelSelectionChange);
+    modelEl.addEventListener('input', handleModelSelectionChange);
 
     function getStateName(state) {
       const i18n = window.TallyI18n;
@@ -358,9 +369,11 @@
     }
 
     function renderConfigInputs() {
-      if (document.activeElement !== modelEl) modelEl.value = roomConfig.model || 'atem';
+      const nextModel = roomConfig.model || 'atem';
+      const fallbackPort = nextModel === 'gostream' ? 19010 : nextModel === 'atem' ? 9910 : DEFAULT_PORTS[nextModel] || 9910;
+      if (document.activeElement !== modelEl) modelEl.value = nextModel;
       if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
-      if (document.activeElement !== portEl) portEl.value = roomConfig.port || DEFAULT_PORTS[modelEl.value] || 9910;
+      if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || fallbackPort;
     }
 
     function renderCameras() {
@@ -437,10 +450,12 @@
       };
       roomAlert = typeof data.alert === 'string' ? data.alert : '';
       if (data.config) {
+        const loadedModel = data.config.model || roomConfig.model || 'atem';
+        const defaultForModel = loadedModel === 'gostream' ? 19010 : loadedModel === 'atem' ? 9910 : DEFAULT_PORTS[loadedModel] || 9910;
         roomConfig = {
-          model: data.config.model || roomConfig.model,
+          model: loadedModel,
           ip: data.config.ip || roomConfig.ip,
-          port: Number(data.config.port || roomConfig.port || 9910),
+          port: Number(data.config.port || defaultForModel),
           updatedAt: data.config.updatedAt || 0
         };
         renderConfigInputs();
@@ -476,10 +491,12 @@
     }
 
     async function saveSwitcherConfig() {
+      const selectedModel = modelEl.value || 'atem';
+      const defaultPort = selectedModel === 'gostream' ? 19010 : selectedModel === 'atem' ? 9910 : DEFAULT_PORTS[selectedModel] || 9910;
       roomConfig = {
-        model: modelEl.value || 'atem',
+        model: selectedModel,
         ip: (ipEl.value || '').trim() || '192.168.31.55',
-        port: Number(portEl.value) || DEFAULT_PORTS[modelEl.value] || 9910,
+        port: Number(portEl.value) || defaultPort,
         updatedAt: Date.now()
       };
       await pushRoomState();
@@ -546,6 +563,7 @@
       renderCameras();
     });
 
+    applyDefaultPortForModel(modelEl.value);
     pollRoomState();
     setInterval(pollRoomState, 900);
   </script>
