@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mobile Tally</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body id="bg" class="bg-neutral-800 text-white h-screen flex flex-col justify-between transition-colors duration-100 select-none">
+
+  <!-- แสดงกล้องหลัก -->
+  <div class="flex-1 flex flex-col items-center justify-center">
+    <div id="camLabel" class="text-7xl font-black tracking-wider">CAM -</div>
+    <div id="stateLabel" class="text-3xl font-bold mt-3 opacity-90">STANDBY</div>
+  </div>
+
+  <!-- แถบข้อความด่วน -->
+  <div id="alertBar" class="hidden bg-blue-950 text-yellow-300 text-center py-3 text-xl font-bold border-t border-b border-yellow-500"></div>
+
+  <!-- กล่องเล็กสถานะกล้องอื่นด้านล่าง -->
+  <div id="miniBar" class="grid grid-cols-4 gap-2 p-3 bg-black"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
+      authDomain: "tally-ff3aa.firebaseapp.com",
+      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tally-ff3aa",
+      storageBucket: "tally-ff3aa.firebasestorage.app",
+      messagingSenderId: "726565573886",
+      appId: "1:726565573886:web:6756fb732ea43007cd81af"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(location.search);
+    const roomId = params.get('room') || 'room1';
+    const myCam = params.get('cam') || '1';
+    document.getElementById('camLabel').innerText = `CAM ${myCam}`;
+
+    onValue(ref(db, `rooms/${roomId}/states`), (snap) => {
+      const states = snap.val() || {};
+      const myState = states[myCam] || 0;
+      const bg = document.getElementById('bg');
+      const stateLabel = document.getElementById('stateLabel');
+
+      bg.classList.remove('bg-red-600', 'bg-green-600', 'bg-neutral-800');
+      if (myState === 2) {
+        bg.classList.add('bg-red-600');
+        stateLabel.innerText = "ON AIR";
+      } else if (myState === 1) {
+        bg.classList.add('bg-green-600');
+        stateLabel.innerText = "PREVIEW";
+      } else {
+        bg.classList.add('bg-neutral-800');
+        stateLabel.innerText = "OFF";
+      }
+
+      const miniBar = document.getElementById('miniBar');
+      miniBar.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const s = states[String(i)] || 0;
+        const c = s === 2 ? 'bg-red-600' : (s === 1 ? 'bg-green-600' : 'bg-neutral-700');
+        miniBar.innerHTML += `<div class="${c} py-3 rounded text-center font-bold text-lg">C${i}</div>`;
+      }
+    });
+
+    onValue(ref(db, `rooms/${roomId}/alert`), (snap) => {
+      const bar = document.getElementById('alertBar');
+      const msg = snap.exists() ? (snap.val().message || '') : '';
+      if (msg) {
+        bar.innerText = msg;
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

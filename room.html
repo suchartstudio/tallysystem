@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการห้องย่อย Tally</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-6">
+
+  <div id="loginBox" class="max-w-sm mx-auto mt-20 bg-slate-800 p-6 rounded-xl">
+    <h1 class="text-xl font-bold mb-4 text-center">เข้าสู่ระบบห้องย่อย</h1>
+    <input id="u" placeholder="Username" class="w-full p-2 mb-3 rounded bg-slate-700">
+    <input id="p" type="password" placeholder="Password" class="w-full p-2 mb-4 rounded bg-slate-700">
+    <button onclick="loginRoom()" class="w-full bg-green-600 p-2 rounded font-bold">เข้าใช้งาน</button>
+  </div>
+
+  <div id="roomPanel" class="hidden max-w-4xl mx-auto space-y-6">
+    <h1 class="text-2xl font-bold">ห้องควบคุม: <span id="roomTitle"></span></h1>
+
+    <!-- ส่งสถานะด่วน -->
+    <div class="bg-slate-800 p-5 rounded-xl">
+      <h2 class="text-lg font-bold mb-3">ส่งสถานะด่วนไปที่จอ ESP32 & มือถือ</h2>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button onclick="sendAlert('งานกำลังเริ่ม')" class="bg-yellow-600 px-4 py-2 rounded font-bold">งานกำลังเริ่ม</button>
+        <button onclick="sendAlert('พักเบรค')" class="bg-blue-600 px-4 py-2 rounded font-bold">พักเบรค</button>
+        <button onclick="sendAlert('งานจบแล้ว')" class="bg-red-600 px-4 py-2 rounded font-bold">งานจบแล้ว</button>
+        <button onclick="sendAlert('')" class="bg-slate-600 px-4 py-2 rounded">ล้างข้อความ</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="customAlert" placeholder="พิมพ์ข้อความด่วนเอง..." class="flex-1 p-2 rounded bg-slate-700">
+        <button onclick="sendAlert(document.getElementById('customAlert').value)" class="bg-green-600 px-4 py-2 rounded font-bold">ส่ง</button>
+      </div>
+    </div>
+
+    <!-- ตั้งค่า IP ของ ESP32 -->
+    <div class="bg-slate-800 p-5 rounded-xl">
+      <h2 class="text-lg font-bold mb-3">ตั้งค่า IP ตัวรับ ESP32 (CAM 1 - 4)</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+        <input id="ip1" placeholder="IP CAM 1" class="p-2 rounded bg-slate-700">
+        <input id="ip2" placeholder="IP CAM 2" class="p-2 rounded bg-slate-700">
+        <input id="ip3" placeholder="IP CAM 3" class="p-2 rounded bg-slate-700">
+        <input id="ip4" placeholder="IP CAM 4" class="p-2 rounded bg-slate-700">
+      </div>
+      <button onclick="saveIPs()" class="bg-blue-600 px-4 py-2 rounded font-bold">บันทึก IP</button>
+    </div>
+
+    <!-- QR Code สำหรับมือถือ -->
+    <div class="bg-slate-800 p-5 rounded-xl">
+      <h2 class="text-lg font-bold mb-4">สแกน QR Code เพื่อเปิดหน้าจอ Tally บนมือถือ</h2>
+      <div id="qrGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
+      authDomain: "tally-ff3aa.firebaseapp.com",
+      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tally-ff3aa",
+      storageBucket: "tally-ff3aa.firebasestorage.app",
+      messagingSenderId: "726565573886",
+      appId: "1:726565573886:web:6756fb732ea43007cd81af"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const params = new URLSearchParams(location.search);
+    const roomId = params.get('room') || 'room1';
+    document.getElementById('roomTitle').innerText = roomId;
+
+    window.loginRoom = async () => {
+      const snap = await get(ref(db, `rooms/${roomId}/meta`));
+      if (!snap.exists()) return alert("ไม่พบห้องนี้ในระบบ");
+      const meta = snap.val();
+      if (meta.status === 'closed') return alert("ห้องนี้ถูกปิดใช้งานชั่วคราว");
+
+      if (document.getElementById('u').value === meta.user && document.getElementById('p').value === meta.pass) {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('roomPanel').classList.remove('hidden');
+        loadConfig();
+        generateQRs();
+      } else {
+        alert("User หรือ Password ห้องไม่ถูกต้อง");
+      }
+    };
+
+    async function loadConfig() {
+      const snap = await get(ref(db, `rooms/${roomId}/config/esp32Ips`));
+      if (snap.exists()) {
+        const ips = snap.val();
+        for (let i = 1; i <= 4; i++) {
+          document.getElementById(`ip${i}`).value = ips[String(i)] || '';
+        }
+      }
+    }
+
+    window.saveIPs = () => {
+      update(ref(db, `rooms/${roomId}/config/esp32Ips`), {
+        "1": document.getElementById('ip1').value,
+        "2": document.getElementById('ip2').value,
+        "3": document.getElementById('ip3').value,
+        "4": document.getElementById('ip4').value
+      });
+      alert("บันทึก IP เรียบร้อย!");
+    };
+
+    window.sendAlert = (msg) => {
+      set(ref(db, `rooms/${roomId}/alert`), { message: msg, ts: Date.now() });
+    };
+
+    function generateQRs() {
+      const base = `${location.origin}${location.pathname.replace('room.html', '')}tally.html`;
+      const grid = document.getElementById('qrGrid');
+      for (let i = 1; i <= 4; i++) {
+        const url = `${base}?room=${roomId}&cam=${i}`;
+        const card = document.createElement('div');
+        card.className = "bg-white text-black p-3 rounded-lg flex flex-col items-center";
+        card.innerHTML = `<div class="font-bold mb-2">CAM ${i}</div><div id="qr${i}"></div><a href="${url}" target="_blank" class="text-xs text-blue-600 mt-2 underline">เปิดลิงก์</a>`;
+        grid.appendChild(card);
+        new QRCode(document.getElementById(`qr${i}`), { text: url, width: 120, height: 120 });
+      }
+    }
+  </script>
+</body>
+</html>

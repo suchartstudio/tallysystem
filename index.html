@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tally Control - Super Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-6">
+
+  <!-- หน้า Login Super Admin -->
+  <div id="loginBox" class="max-w-sm mx-auto mt-20 bg-slate-800 p-6 rounded-xl shadow-lg">
+    <h1 class="text-2xl font-bold mb-4 text-center">Super Admin Login</h1>
+    <input id="adminUser" type="text" placeholder="Username" class="w-full p-2 mb-3 rounded bg-slate-700 text-white">
+    <input id="adminPass" type="password" placeholder="Password" class="w-full p-2 mb-4 rounded bg-slate-700 text-white">
+    <button onclick="loginAdmin()" class="w-full bg-blue-600 hover:bg-blue-700 p-2 rounded font-bold">เข้าสู่ระบบ</button>
+  </div>
+
+  <!-- หน้า Dashboard -->
+  <div id="adminPanel" class="hidden max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold">จัดการระบบไฟคิว Tally (Super Admin)</h1>
+      <button onclick="location.reload()" class="bg-red-600 px-4 py-1 rounded">ออกจากระบบ</button>
+    </div>
+
+    <!-- สร้าง/แก้ไขห้องย่อย -->
+    <div class="bg-slate-800 p-5 rounded-xl mb-6">
+      <h2 class="text-lg font-bold mb-3">สร้าง / แก้ไขห้องย่อย</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <input id="roomId" placeholder="ID ห้อง (เช่น room1)" class="p-2 rounded bg-slate-700">
+        <input id="roomName" placeholder="ชื่อห้อง/งาน" class="p-2 rounded bg-slate-700">
+        <input id="roomUser" placeholder="User ห้องย่อย" class="p-2 rounded bg-slate-700">
+        <input id="roomPass" placeholder="Password ห้องย่อย" class="p-2 rounded bg-slate-700">
+        <select id="roomMode" class="p-2 rounded bg-slate-700">
+          <option value="Switcher + ESP32 + Phone">Switcher + ESP32 + Phone</option>
+          <option value="Switcher + Phone">Switcher + Phone</option>
+        </select>
+        <select id="roomStatus" class="p-2 rounded bg-slate-700">
+          <option value="open">เปิดใช้งานห้อง</option>
+          <option value="closed">ปิดห้อง</option>
+        </select>
+      </div>
+      <button onclick="saveRoom()" class="mt-4 bg-green-600 hover:bg-green-700 px-6 py-2 rounded font-bold">บันทึกข้อมูลห้อง</button>
+    </div>
+
+    <!-- รายการห้องทั้งหมด -->
+    <div class="bg-slate-800 p-5 rounded-xl">
+      <h2 class="text-lg font-bold mb-3">รายการห้องย่อยทั้งหมด</h2>
+      <div id="roomList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
+      authDomain: "tally-ff3aa.firebaseapp.com",
+      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "tally-ff3aa",
+      storageBucket: "tally-ff3aa.firebasestorage.app",
+      messagingSenderId: "726565573886",
+      appId: "1:726565573886:web:6756fb732ea43007cd81af"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    window.loginAdmin = () => {
+      const u = document.getElementById('adminUser').value;
+      const p = document.getElementById('adminPass').value;
+      if (u === "suchart" && p === "Tommasi288!") {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        loadRooms();
+      } else {
+        alert("Username หรือ Password ไม่ถูกต้อง!");
+      }
+    };
+
+    window.saveRoom = () => {
+      const id = document.getElementById('roomId').value.trim();
+      if (!id) return alert("กรุณากรอก ID ห้อง");
+      set(ref(db, `rooms/${id}/meta`), {
+        name: document.getElementById('roomName').value,
+        user: document.getElementById('roomUser').value,
+        pass: document.getElementById('roomPass').value,
+        status: document.getElementById('roomStatus').value
+      });
+      set(ref(db, `rooms/${id}/config/mode`), document.getElementById('roomMode').value);
+      alert("บันทึกเรียบร้อย!");
+    };
+
+    function loadRooms() {
+      onValue(ref(db, 'rooms'), (snap) => {
+        const list = document.getElementById('roomList');
+        list.innerHTML = '';
+        const rooms = snap.val() || {};
+        Object.entries(rooms).forEach(([id, data]) => {
+          const meta = data.meta || {};
+          const mode = (data.config && data.config.mode) || "Switcher + ESP32 + Phone";
+          const link = `${location.origin}${location.pathname.replace('index.html', '')}room.html?room=${id}`;
+          list.innerHTML += `
+            <div class="bg-slate-700 p-4 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+              <div>
+                <div class="font-bold text-lg">${meta.name || id} <span class="text-xs px-2 py-0.5 rounded ${meta.status==='open'?'bg-green-600':'bg-red-600'}">${meta.status || 'open'}</span></div>
+                <div class="text-sm text-slate-300">ID: ${id} | User: ${meta.user} | Pass: ${meta.pass} | โหมด: ${mode}</div>
+              </div>
+              <a href="${link}" target="_blank" class="bg-blue-600 px-3 py-1 rounded text-sm">เปิดห้องย่อย</a>
+            </div>`;
+        });
+      });
+    }
+  </script>
+</body>
+</html>
