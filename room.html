@@ -217,7 +217,8 @@
     }
 
     .room-btn,
-    .save-btn {
+    .save-btn,
+    .detect-btn {
       font-family: 'Chakra Petch', sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
@@ -233,7 +234,8 @@
       justify-content: center;
     }
 
-    .room-btn:hover {
+    .room-btn:hover,
+    .detect-btn:hover {
       border-color: #ffffff;
     }
 
@@ -267,7 +269,7 @@
     </section>
 
     <section class="panel-card">
-      <div class="config-title" data-i18n="configTitle">Tally Control / Switcher Settings</div>
+      <div class="config-title" data-i18n="configTitle">Tally Control / Switcher & ESP32 Settings</div>
       <div class="config-grid">
         <div class="field-group">
           <label class="field-label" for="switcherModel" data-i18n="configModel">Switcher Model</label>
@@ -286,10 +288,17 @@
           <label class="field-label" for="switcherPort" data-i18n="configPort">Port</label>
           <input id="switcherPort" class="field-input" type="number" placeholder="9910" value="9910" />
         </div>
+        <div class="field-group">
+          <label class="field-label" for="esp32Ip" data-i18n="configEsp32Ip">ESP32 IP (Optional)</label>
+          <input id="esp32Ip" class="field-input" type="text" placeholder="192.168.31.100" value="" />
+        </div>
       </div>
       <div class="config-footer">
         <span id="configStatus" class="save-status"></span>
-        <button type="button" class="save-btn" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
+        <div class="card-actions">
+          <button type="button" class="detect-btn" onclick="autoDetectSwitcherIp()" data-i18n="btnAutoDetect">Auto Detect IP</button>
+          <button type="button" class="save-btn" onclick="saveSwitcherConfig()" data-i18n="btnSaveConfig">Save Settings</button>
+        </div>
       </div>
     </section>
 
@@ -304,6 +313,7 @@
   <script src="i18n.js"></script>
   <script>
     const DB_BASE_URL = 'https://tally-ff3aa-default-rtdb.firebaseio.com';
+    const LOCAL_BRIDGE_URL = 'http://localhost:3000';
     const params = new URLSearchParams(window.location.search);
     const roomId = params.get('room') || 'room1';
     const STORAGE_ROOM_KEY = `tally_room_state_${roomId}`;
@@ -319,7 +329,7 @@
     const cameraIds = [1, 2, 3, 4];
     let camStates = { 1: 0, 2: 0, 3: 0, 4: 0 };
     let roomAlert = '';
-    let roomConfig = { model: 'atem', ip: '192.168.31.55', port: 9910, updatedAt: 0 };
+    let roomConfig = { model: 'atem', ip: '192.168.31.55', port: 9910, esp32Ip: '', updatedAt: 0 };
     let lastUpdatedMs = 0;
 
     const roomTitleEl = document.getElementById('roomTitle');
@@ -329,6 +339,7 @@
     const modelEl = document.getElementById('switcherModel');
     const ipEl = document.getElementById('switcherIp');
     const portEl = document.getElementById('switcherPort');
+    const esp32IpEl = document.getElementById('esp32Ip');
     const configStatusEl = document.getElementById('configStatus');
 
     function applyDefaultPortForModel(modelValue) {
@@ -374,6 +385,7 @@
       if (document.activeElement !== modelEl) modelEl.value = nextModel;
       if (document.activeElement !== ipEl) ipEl.value = roomConfig.ip || '';
       if (document.activeElement !== portEl) portEl.value = Number(roomConfig.port) || fallbackPort;
+      if (document.activeElement !== esp32IpEl) esp32IpEl.value = roomConfig.esp32Ip || '';
     }
 
     function renderCameras() {
@@ -456,6 +468,7 @@
           model: loadedModel,
           ip: data.config.ip || roomConfig.ip,
           port: Number(data.config.port || defaultForModel),
+          esp32Ip: typeof data.config.esp32Ip === 'string' ? data.config.esp32Ip : (roomConfig.esp32Ip || ''),
           updatedAt: data.config.updatedAt || 0
         };
         renderConfigInputs();
@@ -497,6 +510,7 @@
         model: selectedModel,
         ip: (ipEl.value || '').trim() || '192.168.31.55',
         port: Number(portEl.value) || defaultPort,
+        esp32Ip: (esp32IpEl.value || '').trim(),
         updatedAt: Date.now()
       };
       await pushRoomState();
@@ -504,6 +518,30 @@
       setTimeout(() => {
         configStatusEl.textContent = '';
       }, 2500);
+    }
+
+    async function autoDetectSwitcherIp() {
+      const i18n = window.TallyI18n;
+      const selectedModel = modelEl.value || 'atem';
+      const targetPort = Number(portEl.value) || (selectedModel === 'gostream' ? 19010 : 9910);
+      configStatusEl.textContent = i18n.t('configDetecting');
+
+      try {
+        const res = await fetch(
+          `${LOCAL_BRIDGE_URL}/api/discover-switcher?model=${encodeURIComponent(selectedModel)}&port=${encodeURIComponent(targetPort)}`,
+          { cache: 'no-store' }
+        );
+        const data = await res.json();
+        if (data && data.ok && data.ip) {
+          ipEl.value = data.ip;
+          if (data.port) portEl.value = data.port;
+          await saveSwitcherConfig();
+          configStatusEl.textContent = `${i18n.t('configFoundIp')}: ${data.ip}:${data.port || targetPort}`;
+          return;
+        }
+      } catch (e) {}
+
+      configStatusEl.textContent = 'Auto-detect requires local bridge on localhost:3000';
     }
 
     function setCameraState(camId, state) {
