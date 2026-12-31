@@ -1,83 +1,379 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mobile Tally</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #162033;
+      --border-ui: #2b3a55;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --state-standby: #1e293b;
+      --state-preview: #15803d;
+      --state-onair: #dc2626;
+      --accent-amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Chakra Petch', sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-ui);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lang-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .lang-select {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-ui);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .lang-select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .tally-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      gap: 16px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .status-screen {
+      flex: 1;
+      min-height: 260px;
+      background: var(--state-standby);
+      border: 3px solid #ffffff;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: background-color 0.15s ease;
+    }
+
+    .status-screen.is-preview {
+      background: var(--state-preview);
+    }
+
+    .status-screen.is-onair {
+      background: var(--state-onair);
+    }
+
+    .cam-badge {
+      font-size: clamp(3rem, 11vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .state-label {
+      margin-top: 12px;
+      font-size: clamp(1.25rem, 4vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .alert-banner {
+      margin-top: 16px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fde68a;
+      font-size: 1rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .alert-banner.is-visible {
+      display: inline-block;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .meta-info {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tally-btn {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-ui);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .tally-btn:hover {
+      border-color: #ffffff;
+    }
+  </style>
 </head>
-<body id="bg" class="bg-neutral-800 text-white h-screen flex flex-col justify-between transition-colors duration-100 select-none">
+<body>
+  <header class="topbar">
+    <div class="brand-title" data-i18n="appTitle">Camera Tally Monitor</div>
+    <div class="lang-control">
+      <label class="lang-label" for="langSelect" data-i18n="languageLabel">Language</label>
+      <select id="langSelect" class="lang-select" aria-label="Select Language">
+        <option value="en" selected>English</option>
+        <option value="th">ไทย</option>
+        <option value="ja">日本語</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </header>
 
-  <!-- แสดงกล้องหลัก -->
-  <div class="flex-1 flex flex-col items-center justify-center">
-    <div id="camLabel" class="text-7xl font-black tracking-wider">CAM -</div>
-    <div id="stateLabel" class="text-3xl font-bold mt-3 opacity-90">STANDBY</div>
-  </div>
+  <main class="tally-main">
+    <section id="statusScreen" class="status-screen" aria-live="polite">
+      <div id="camLabel" class="cam-badge">CAM 1</div>
+      <div id="stateLabel" class="state-label" data-i18n="stateStandby">STANDBY</div>
+      <div id="alertBanner" class="alert-banner"></div>
+    </section>
 
-  <!-- แถบข้อความด่วน -->
-  <div id="alertBar" class="hidden bg-blue-950 text-yellow-300 text-center py-3 text-xl font-bold border-t border-b border-yellow-500"></div>
+    <section class="controls-bar">
+      <div class="meta-info">
+        <span data-i18n="roomPrefix">Room</span>: <strong id="roomValue">room1</strong>
+        &nbsp;|&nbsp;
+        <span data-i18n="cameraPrefix">Camera</span>: <strong id="camValue">1</strong>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="tally-btn" onclick="setTallyState(0)" data-i18n="btnStandby">Standby</button>
+        <button type="button" class="tally-btn" onclick="setTallyState(1)" data-i18n="btnPreview">Preview</button>
+        <button type="button" class="tally-btn" onclick="setTallyState(2)" data-i18n="btnOnAir">On Air</button>
+        <button type="button" class="tally-btn" onclick="toggleSampleAlert()" data-i18n="btnAlert">Alert</button>
+      </div>
+    </section>
+  </main>
 
-  <!-- กล่องเล็กสถานะกล้องอื่นด้านล่าง -->
-  <div id="miniBar" class="grid grid-cols-4 gap-2 p-3 bg-black"></div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDcs-KtuVNXrp34_Qxpo0tc3ScU6jBHUek",
-      authDomain: "tally-ff3aa.firebaseapp.com",
-      databaseURL: "https://tally-ff3aa-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "tally-ff3aa",
-      storageBucket: "tally-ff3aa.firebasestorage.app",
-      messagingSenderId: "726565573886",
-      appId: "1:726565573886:web:6756fb732ea43007cd81af"
+  <script>
+    const I18N = {
+      en: {
+        appTitle: 'Camera Tally Monitor',
+        languageLabel: 'Language',
+        roomPrefix: 'Room',
+        cameraPrefix: 'Camera',
+        camPrefix: 'CAM',
+        stateStandby: 'STANDBY',
+        statePreview: 'PREVIEW',
+        stateOnAir: 'ON AIR',
+        btnStandby: 'Standby',
+        btnPreview: 'Preview',
+        btnOnAir: 'On Air',
+        btnAlert: 'Alert',
+        sampleAlert: 'STANDBY NEXT SHOT'
+      },
+      th: {
+        appTitle: 'จอมอนิเตอร์ไฟ Tally กล้อง',
+        languageLabel: 'ภาษา',
+        roomPrefix: 'ห้อง',
+        cameraPrefix: 'กล้อง',
+        camPrefix: 'กล้อง',
+        stateStandby: 'สแตนด์บาย',
+        statePreview: 'พรีวิว',
+        stateOnAir: 'ออกอากาศสด',
+        btnStandby: 'สแตนด์บาย',
+        btnPreview: 'พรีวิว',
+        btnOnAir: 'ออกอากาศสด',
+        btnAlert: 'แจ้งเตือน',
+        sampleAlert: 'เตรียมตัวถ่ายช็อตถัดไป'
+      },
+      ja: {
+        appTitle: 'カメラタリーモニター',
+        languageLabel: '言語',
+        roomPrefix: 'ルーム',
+        cameraPrefix: 'カメラ',
+        camPrefix: 'CAM',
+        stateStandby: 'スタンバイ',
+        statePreview: 'プレビュー',
+        stateOnAir: 'オンエア',
+        btnStandby: 'スタンバイ',
+        btnPreview: 'プレビュー',
+        btnOnAir: 'オンエア',
+        btnAlert: 'アラート',
+        sampleAlert: '次のカット待機中'
+      },
+      zh: {
+        appTitle: '摄像机提示灯监视器',
+        languageLabel: '语言',
+        roomPrefix: '房间',
+        cameraPrefix: '机位',
+        camPrefix: '机位',
+        stateStandby: '待机',
+        statePreview: '预监',
+        stateOnAir: '直播中',
+        btnStandby: '待机',
+        btnPreview: '预监',
+        btnOnAir: '直播中',
+        btnAlert: '提醒',
+        sampleAlert: '准备下一个镜头'
+      }
     };
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
 
-    const params = new URLSearchParams(location.search);
+    const STORAGE_KEY = 'tally_ui_lang';
+    const params = new URLSearchParams(window.location.search);
     const roomId = params.get('room') || 'room1';
-    const myCam = params.get('cam') || '1';
-    document.getElementById('camLabel').innerText = `CAM ${myCam}`;
+    const camId = params.get('cam') || '1';
 
-    onValue(ref(db, `rooms/${roomId}/states`), (snap) => {
-      const states = snap.val() || {};
-      const myState = states[myCam] || 0;
-      const bg = document.getElementById('bg');
-      const stateLabel = document.getElementById('stateLabel');
+    let currentLang = 'en';
+    let currentState = 0; // 0 = standby, 1 = preview, 2 = on air
+    let alertActive = false;
 
-      bg.classList.remove('bg-red-600', 'bg-green-600', 'bg-neutral-800');
-      if (myState === 2) {
-        bg.classList.add('bg-red-600');
-        stateLabel.innerText = "ON AIR";
-      } else if (myState === 1) {
-        bg.classList.add('bg-green-600');
-        stateLabel.innerText = "PREVIEW";
+    const langSelect = document.getElementById('langSelect');
+    const statusScreen = document.getElementById('statusScreen');
+    const camLabel = document.getElementById('camLabel');
+    const stateLabel = document.getElementById('stateLabel');
+    const alertBanner = document.getElementById('alertBanner');
+    const roomValue = document.getElementById('roomValue');
+    const camValue = document.getElementById('camValue');
+
+    roomValue.textContent = roomId;
+    camValue.textContent = camId;
+
+    function getStateText(lang, state) {
+      const dict = I18N[lang] || I18N.en;
+      if (state === 2) return dict.stateOnAir;
+      if (state === 1) return dict.statePreview;
+      return dict.stateStandby;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : 'en';
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      langSelect.value = currentLang;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      camLabel.textContent = `${dict.camPrefix} ${camId}`;
+      stateLabel.textContent = getStateText(currentLang, currentState);
+
+      if (alertActive) {
+        alertBanner.textContent = dict.sampleAlert;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, currentLang);
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    function setTallyState(state) {
+      currentState = state;
+      statusScreen.classList.remove('is-preview', 'is-onair');
+      if (state === 2) {
+        statusScreen.classList.add('is-onair');
+      } else if (state === 1) {
+        statusScreen.classList.add('is-preview');
+      }
+      stateLabel.textContent = getStateText(currentLang, currentState);
+    }
+
+    function toggleSampleAlert() {
+      alertActive = !alertActive;
+      const dict = I18N[currentLang] || I18N.en;
+      if (alertActive) {
+        alertBanner.textContent = dict.sampleAlert;
+        alertBanner.classList.add('is-visible');
       } else {
-        bg.classList.add('bg-neutral-800');
-        stateLabel.innerText = "OFF";
+        alertBanner.textContent = '';
+        alertBanner.classList.remove('is-visible');
       }
+    }
 
-      const miniBar = document.getElementById('miniBar');
-      miniBar.innerHTML = '';
-      for (let i = 1; i <= 4; i++) {
-        const s = states[String(i)] || 0;
-        const c = s === 2 ? 'bg-red-600' : (s === 1 ? 'bg-green-600' : 'bg-neutral-700');
-        miniBar.innerHTML += `<div class="${c} py-3 rounded text-center font-bold text-lg">C${i}</div>`;
-      }
+    langSelect.addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
     });
 
-    onValue(ref(db, `rooms/${roomId}/alert`), (snap) => {
-      const bar = document.getElementById('alertBar');
-      const msg = snap.exists() ? (snap.val().message || '') : '';
-      if (msg) {
-        bar.innerText = msg;
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
-    });
+    let savedLang = 'en';
+    try {
+      savedLang = localStorage.getItem(STORAGE_KEY) || 'en';
+    } catch (e) {
+      savedLang = 'en';
+    }
+    applyLanguage(savedLang);
   </script>
 </body>
 </html>
